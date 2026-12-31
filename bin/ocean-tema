@@ -34,6 +34,8 @@ case "$alvo" in
 esac
 ident="OceanEdition${alvo^}"
 gravar() { kwriteconfig6 "$@" >/dev/null 2>&1 || true; }
+avisar() { dbus-send --session --type=signal "$@" 2>/dev/null || true; }
+icones_novos() { for g in 0 1 2 3 4 5; do avisar /KIconLoader org.kde.KIconLoader.iconChanged int32:$g; done; }
 
 # Estilo dos controles (Union): um só para todas as paletas, segue o esquema de cores
 gravar --file kdeglobals --group KDE --key unionStyle ocean-edition
@@ -47,6 +49,10 @@ tinta="$(sed -n '/^\[WM\]/,/^\[/s/^activeBackground=//p' "$dados/color-schemes/$
 # A moldura combina com a borda Normal; os outros tamanhos desalinham as gotas
 gravar --file kwinrc --group org.kde.kdecoration2 --key BorderSize Normal
 gravar --file kwinrc --group org.kde.kdecoration2 --key BorderSizeAuto false
+
+# Ícones antes da moldura: ela é redesenhada na troca e precisa já encontrar os novos
+gravar --file kdeglobals --group Icons --key Theme "$ident"
+icones_novos; sleep .8
 
 tem plasma-apply-lookandfeel && plasma-apply-lookandfeel -a "org.oceanedition.$alvo" >/dev/null 2>&1
 # mesmo nome, cores novas: sem isto o Plasma acha que nada mudou
@@ -62,8 +68,7 @@ tem kitty && pkill -USR1 -x kitty 2>/dev/null
 for q in qdbus6 qdbus-qt6 qdbus; do tem "$q" && { "$q" org.kde.KWin /KWin reconfigure >/dev/null 2>&1; "$q" org.kde.KWin /Effects org.kde.kwin.Effects.reconfigureEffect ocean-splat >/dev/null 2>&1; break; }; done
 echo "$alvo" > "$estado/paleta"
 # Os programas abertos releem estilo e ícones só quando são avisados, e depois que tudo já foi gravado
-avisar() { dbus-send --session --type=signal "$@" 2>/dev/null || true; }
 sleep .4
 avisar /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:2 int32:0
 avisar /KDEPlatformTheme org.kde.KDEPlatformTheme.refreshFonts
-for g in 0 1 2 3 4 5; do avisar /KIconLoader org.kde.KIconLoader.iconChanged int32:$g; done
+icones_novos

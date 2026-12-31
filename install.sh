@@ -72,7 +72,8 @@ if [ $remover = 1 ]; then
   if [ -f "$estado/antes" ]; then
     while IFS='|' read -r f g k v; do gravar "$f" "$g" "$k" "$v"; done < "$estado/antes"
     tem plasma-apply-lookandfeel && plasma-apply-lookandfeel -a "$(cat "$estado/tema-antes")" >/dev/null 2>&1 || true
-    [ -s "$estado/fundo-antes" ] && tem plasma-apply-wallpaperimage && plasma-apply-wallpaperimage "$(cat "$estado/fundo-antes")" >/dev/null 2>&1 || true
+    fundo="$(cat "$estado/fundo-antes" 2>/dev/null || true)"; [ -e "$fundo" ] || fundo=/usr/share/wallpapers/Next      # sem registro, o padrão do Plasma
+    if [ -e "$fundo" ] && tem plasma-apply-wallpaperimage; then plasma-apply-wallpaperimage "$fundo" >/dev/null 2>&1 || true; fi
   fi
   [ -f "$dados/ocean-edition/geradores/ocean_atalhos.py" ] && python3 -B "$dados/ocean-edition/geradores/ocean_atalhos.py" --desfazer || true
   if [ -f "$estado/icone-mesa" ]; then mesa="$(cat "$estado/icone-mesa")"; rm -f "$mesa/Trocar tema.desktop" "$mesa/Trocar papel de parede.desktop"; fi
@@ -101,6 +102,7 @@ troca "$aqui/fontes" "$dados/fonts/ocean-edition"; tem fc-cache && fc-cache "$da
 for w in tinta relogio paleta; do troca "$aqui/widgets/org.oceanedition.$w" "$dados/plasma/plasmoids/org.oceanedition.$w"; done
 troca "$aqui/estilo/ocean-edition" "$dados/union/styles/ocean-edition"
 rm -rf "$conf"/Kvantum/OceanEdition{Recife,Abissal,Porto}      # a versão antiga usava o Kvantum
+if grep -qs '^theme=OceanEdition' "$conf/Kvantum/kvantum.kvconfig"; then sed -i '/^theme=OceanEdition/d' "$conf/Kvantum/kvantum.kvconfig"; fi
 troca "$aqui/efeitos/ocean-splat" "$dados/kwin/effects/ocean-splat"
 for p in Recife Abissal Porto Cidade; do troca "$aqui/fundos/OceanEdition$p" "$dados/wallpapers/OceanEdition$p"; done
 troca "$aqui/geradores" "$dados/ocean-edition/geradores"; rm -rf "$dados/ocean-edition/geradores/__pycache__"
@@ -147,5 +149,5 @@ if [ $aplicar = 1 ]; then
   fi
   if no_plasma true "$dados/ocean-edition/ocean-widgets.js" >/dev/null 2>&1; then sleep 1; reiniciar_painel; diz "Relógio e notificações trocados no painel."
   else diz "Não achei o Plasma aberto. Entre na sessão e rode de novo: ./install.sh --aplicar"; fi
-  diz "Tema ligado. Programas já abertos mudam quando forem reabertos."
+  diz "Tema ligado. Firefox, Chrome e programas GTK mudam quando forem reabertos."
 fi
