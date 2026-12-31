@@ -2,6 +2,7 @@
 # Troca a paleta do computador inteiro.
 #   ocean-tema recife | abissal | porto | cidade | proximo | qual
 #   ocean-tema fundo FOTO     papel de parede seu, só para o tema em uso; as duas tintas se ajustam de leve a ele (Matugen)
+#   ocean-tema fundo --duelo  o papel de parede de disputa de tinta, nas cores do tema
 #   ocean-tema fundo --padrao volta ao papel de parede e às tintas do tema
 #   ocean-tema mesa [arquivos | grizz | roupa] [sim | nao]    widgets da área de trabalho; sozinho, diz quais estão lá
 #   ocean-tema atualizar      baixa a versão nova do repositório e reaplica
@@ -24,6 +25,7 @@ fi
 if [ "${1:-}" = fundo ]; then
   foto="${2:-}"; gera="$dados/ocean-edition/geradores"
   if [ "$foto" = --padrao ]; then rm -f "$estado/foto-$atual"; python3 "$gera/ocean_mare.py" --desligar "$atual"
+  elif [ "$foto" = --duelo ]; then echo "$dados/wallpapers/OceanEdition${atual^}Duelo/contents/images/3840x2160.png" > "$estado/foto-$atual"; python3 "$gera/ocean_mare.py" --desligar "$atual"
   else
     [ -f "$foto" ] || { echo "Não achei a imagem: $foto" >&2; exit 2; }
     foto="$(realpath "$foto")"; echo "$foto" > "$estado/foto-$atual"

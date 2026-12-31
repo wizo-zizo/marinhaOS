@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "OceanEditionAbissalDuelo",
+    "Name": "Ocean Edition - Abissal: duelo de tinta",
+    "License": "CC-BY-4.0",
+    "Authors": [
+      {
+        "Name": "Ocean Edition"
+      }
+    ]
+  }
+}

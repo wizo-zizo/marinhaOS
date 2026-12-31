@@ -163,16 +163,19 @@ def aba_fundos():
     except OSError:
         usada = ""
     padrao = next((DATA / f"wallpapers/OceanEdition{ja.capitalize()}/contents/images").glob("*.*"), "")
-    itens = [("Fundo do tema" + ("" if usada else "  ✓"), str(padrao), "padrão original"), ("Pôr mais imagens…", "folder-pictures", "abrir pasta adicionar")]
+    duelo = next((DATA / f"wallpapers/OceanEdition{ja.capitalize()}Duelo/contents/images").glob("*.*"), "")
+    itens = [("Fundo do tema" + ("" if usada else "  ✓"), str(padrao), "padrão original"), ("Duelo de tinta" + ("  ✓" if usada and usada == str(duelo) else ""), str(duelo), "splat tinta disputa"), ("Pôr mais imagens…", "folder-pictures", "abrir pasta adicionar")]
     itens += [(esc(x.stem.replace("_", " ").replace("-", " ")) + ("  ✓" if str(x.resolve()) == usada else ""), str(x), "") for x in fotos]
-    sel = next((i + 2 for i, x in enumerate(fotos) if str(x.resolve()) == usada), 0)
+    sel = next((i + 3 for i, x in enumerate(fotos) if str(x.resolve()) == usada), int(bool(usada) and usada == str(duelo)))
     i, aba = rofi("fundos", itens, grade(3, 3, 212) + 'textbox-dica { str: "As cores do tema se ajustam de leve à imagem escolhida"; }', ("-selected-row", str(sel)))
     if i == 0:
         trocar("fundo", "--padrao")
     elif i == 1:
+        trocar("fundo", "--duelo")
+    elif i == 2:
         subprocess.Popen(["xdg-open", str(pasta)], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     elif i is not None:
-        trocar("fundo", str(fotos[i - 2]))
+        trocar("fundo", str(fotos[i - 3]))
     return aba
 
 

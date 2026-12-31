@@ -84,7 +84,7 @@ if [ $remover = 1 ]; then
   [ -f "$dados/ocean-edition/geradores/ocean_externos.py" ] && python3 -B "$dados/ocean-edition/geradores/ocean_externos.py" --desligar || true
   for p in Recife Abissal Porto Cidade; do
     rm -rf "$dados/color-schemes/OceanEdition$p.colors" "$dados/plasma/look-and-feel/org.oceanedition.${p,,}" "$dados/aurorae/themes/OceanEdition$p" \
-           "$conf/Kvantum/OceanEdition$p" "$dados/icons/OceanEdition$p" "$dados/wallpapers/OceanEdition$p" "$dados/applications/ocean-${p,,}.desktop"
+           "$conf/Kvantum/OceanEdition$p" "$dados/icons/OceanEdition$p" "$dados/wallpapers/OceanEdition$p" "$dados/wallpapers/OceanEdition${p}Duelo" "$dados/applications/ocean-${p,,}.desktop"
   done
   rm -rf "$dados/plasma/desktoptheme/OceanEdition" "$dados/plasma/plasmoids/org.oceanedition."{tinta,relogio,som,rede,arquivos,grizz,roupa} \
          "$dados/kwin/effects/ocean-splat" "$dados/union/styles/ocean-edition" "$dados/konsole/OceanEdition.colorscheme" "$dados/konsole/OceanEdition.profile" \
@@ -112,7 +112,7 @@ troca "$aqui/estilo/ocean-edition" "$dados/union/styles/ocean-edition"
 rm -rf "$conf"/Kvantum/OceanEdition{Recife,Abissal,Porto}      # a versão antiga usava o Kvantum
 if grep -qs '^theme=OceanEdition' "$conf/Kvantum/kvantum.kvconfig"; then sed -i '/^theme=OceanEdition/d' "$conf/Kvantum/kvantum.kvconfig"; fi
 troca "$aqui/efeitos/ocean-splat" "$dados/kwin/effects/ocean-splat"
-for p in Recife Abissal Porto Cidade; do troca "$aqui/fundos/OceanEdition$p" "$dados/wallpapers/OceanEdition$p"; done
+for p in Recife Abissal Porto Cidade; do for t in "" Duelo; do troca "$aqui/fundos/OceanEdition$p$t" "$dados/wallpapers/OceanEdition$p$t"; done; done
 troca "$aqui/geradores" "$dados/ocean-edition/geradores"; rm -rf "$dados/ocean-edition/geradores/__pycache__"
 cp "$aqui"/bin/ocean-{widgets,mesa}.js "$dados/ocean-edition/"; install -m755 "$aqui/bin/ocean-tema" "$aqui/bin/ocean-menu" "$bin/"
 # até a versão 0.2 havia uma foto só para todos os temas; agora cada tema guarda a sua

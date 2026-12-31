@@ -481,21 +481,94 @@ def cidade(p, sem):
     return s
 
 
+def duelo(p, sem):
+    """Disputa de território vista de cima: duas tintas, chão riscado, setas e adesivos."""
+    r = random.Random(sem)
+    ab, fu, a, b, es, av = p["abismo"], p["fundo"], p["a"], p["b"], p["espuma"], p["aviso"]
+    A, B = mix(a, ab, .17), mix(b, ab, .17)
+    s = [f'<defs><pattern id="risco" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)"><rect width="60" height="120" fill="{es}"/></pattern></defs>',
+         f'<rect width="{W}" height="{H}" fill="{fu}"/>']
+    # chão: placas de concreto, faixas largas e pontos de retícula
+    giro = '<g transform="rotate(-32 1920 1080)">'
+    s.append(giro + "".join(f'<rect x="{x}" y="-1400" width="190" height="5000" fill="{ab}" fill-opacity=".34"/>' for x in range(-900, 4900, 640))
+             + "".join(f'<rect x="-1200" y="{y}" width="6400" height="7" fill="{ab}" fill-opacity=".7"/>' for y in range(-900, 3200, 560)) + "</g>")
+    for i in range(26):
+        for j in range(17):
+            q = 25 - 1.25 * (i + j * .9)
+            if q > 2:
+                s.append(f'<circle cx="{60 + i * 66 + (j % 2) * 33}" cy="{50 + j * 58}" r="{n(q)}" fill="{mix(fu, a, .3)}"/><circle cx="{W - 60 - i * 66 - (j % 2) * 33}" cy="{H - 50 - j * 58}" r="{n(q)}" fill="{mix(fu, b, .3)}"/>')
+    # setas pintadas no chão, no rumo da disputa
+    for k in range(4):
+        s.append(f'<g transform="translate({1420 + k * 270} {760 + k * 168}) rotate(32)">' + caminho("M-70 -170H34L150 0L34 170H-70L46 0Z", es, .1 + .035 * k) + "</g>")
+
+    def massa(cor, pts, semente, luz):
+        rr = random.Random(semente)
+        clara, escura = mix(cor, "#ffffff", .3), mix(cor, ab, .2)
+        borda = []
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            k = max(2, int(math.hypot(x1 - x0, y1 - y0) / 190))
+            for i in range(k):
+                t, fora = i / k, rr.uniform(70, 210) * (1 if len(borda) % 2 else -.45)
+                nx, ny = (y1 - y0), -(x1 - x0)
+                m = math.hypot(nx, ny)
+                borda.append((x0 + (x1 - x0) * t + nx / m * fora * luz, y0 + (y1 - y0) * t + ny / m * fora * luz))
+        canto = [(-500, H + 500), (-500, pts[0][1])] if luz > 0 else [(W + 500, -500), (W + 500, pts[0][1])]
+        forma = suave(canto + borda, .9)
+        ident = f"m{semente}"
+        o = f'<clipPath id="{ident}"><path d="{forma}"/></clipPath>' + f'<g transform="translate(16 20)">{caminho(forma, "#000000", .3)}</g>' + caminho(forma, cor)
+        dentro = "".join(caminho(respingo(rr.uniform(0, W), rr.uniform(0, H), rr.uniform(110, 300), rr.randint(9, 13), semente * 7 + i, 1.6), escura, .55) for i in range(16))
+        o += f'<g clip-path="url(#{ident})"><rect width="{W}" height="{H}" fill="url(#risco)" fill-opacity=".06"/>{dentro}</g>'
+        for i, (x, y) in enumerate(borda[1:-1]):
+            if i % 3 == 1:
+                o += caminho(respingo(x, y, rr.uniform(80, 150), rr.randint(9, 12), semente * 31 + i, 1.8), cor)
+            if i % 2:       # brilho molhado perto da beirada
+                g = math.degrees(math.atan2(pts[-1][1] - pts[0][1], pts[-1][0] - pts[0][0]))
+                o += f'<g transform="translate({n(x - 95 * luz)} {n(y + 95 * luz)}) rotate({n(g)})">' + traco("M-46 0C-18 -16 18 -16 46 0", clara, 19, .8) + f'<circle cx="88" cy="12" r="10" fill="{clara}" fill-opacity=".8"/></g>'
+        return o
+
+    s.append(massa(B, [(W + 200, 1500), (3180, 1240), (2660, 700), (2050, 480), (1720, -300)], 5 + sem, -1))
+    s.append(massa(A, [(-300, 720), (560, 900), (1140, 1420), (1700, 1660), (2120, H + 300)], 9 + sem, 1))
+    # salpicos atravessando o meio
+    for i in range(64):
+        t = r.uniform(0, 1)
+        x, y = 900 + t * 2100 + r.uniform(-420, 420), 1750 - t * 1300 + r.uniform(-420, 420)
+        c = A if y > 1300 - (x - 1920) * -.62 - 220 + r.uniform(-160, 160) else B
+        s.append(caminho(bolha(x, y, r.choice((8, 12, 18, 26, 40)) * r.uniform(.8, 1.2), i, .12), c))
+    for x, y, q, c, k in ((1560, 1130, 118, A, 3), (2360, 1010, 124, B, 8), (1980, 1380, 74, A, 14), (2030, 760, 70, B, 19)):
+        s.append(caminho(respingo(x + 10, y + 13, q, 12, k, 1.9), "#000000", .3) + caminho(respingo(x, y, q, 12, k, 1.9), c) + traco(f"M{x - q * .5} {y - q * .1}C{x - q * .45} {y - q * .4} {x - q * .2} {y - q * .55} {x} {y - q * .55}", mix(c, "#ffffff", .4), q * .13, .85))
+
+    def adesivo(x, y, g, q, forma, tinta, desenho):
+        base = f'<path d="{forma}" fill="{es}" stroke="{es}" stroke-width="22" stroke-linejoin="round"/>'
+        return (f'<g transform="translate({x + 9} {y + 12}) rotate({g}) scale({q})"><path d="{forma}" stroke="#000" stroke-width="22" stroke-linejoin="round" opacity=".35"/></g>'
+                f'<g transform="translate({x} {y}) rotate({g}) scale({q})">{base}<path d="{forma}" fill="{tinta}"/>{desenho}</g>')
+    estrela = poli([(math.sin(i * math.pi / 8) * (130 if i % 2 else 98), -math.cos(i * math.pi / 8) * (130 if i % 2 else 98)) for i in range(16)])
+    s.append(adesivo(470, 1660, -14, 1.5, estrela, ab, traco("M0 -52V56M-46 10C-46 46 -20 58 0 58S46 46 46 10M-24 -22H24", b, 17) + f'<circle cy="-62" r="15" fill="none" stroke="{b}" stroke-width="13"/>'))
+    s.append(adesivo(820, 1940, 9, 1.35, "M-150 -52L154 -64L146 58L-158 50Z", b, traco("M-110 8C-84 -34 -62 -34 -38 0S8 34 34 0S82 -34 108 -2", ab, 21)))
+    s.append(adesivo(3330, 420, 12, 1.5, bolha(0, 0, 116, 4, .05), ab, caminho("M20 -78L-46 14H-6L-22 80L48 -16H8Z", a)))
+    s.append(adesivo(2960, 190, -8, 1.3, "M-128 -60L136 -52L124 62L-140 54Z", a, "".join(caminho(f"M{x} 34L{x + 34} -32H{x + 66}L{x + 32} 34Z", ab) for x in (-112, -46, 20))))
+    s.append(adesivo(230, 1960, 20, 1.15, "M0 -112L104 74H-104Z", av, traco("M0 -44V14", ab, 22) + f'<circle cy="46" r="13" fill="{ab}"/>'))
+    s.append(adesivo(3610, 760, -16, 1.2, "M-118 0C-70 -78 40 -84 96 -8L142 -48V54L96 12C40 84 -70 78 -118 0Z", es, traco("M-70 -4H86M-30 -34V30M8 -38V34M46 -30V26", ab, 13) + f'<circle cx="-84" cy="-4" r="10" fill="{ab}"/>'))
+    return s
+
+
 CENAS = {"Recife": recife, "Abissal": abissal, "Porto": porto, "Cidade": cidade}
 
 
 def main():
     raiz = Path(__file__).resolve().parent.parent / "fundos"
+    pedido = [x.lower() for x in sys.argv[1:]]
     for i, (chave, (nome, _)) in enumerate(PALETAS.items()):
-        if sys.argv[1:] and chave.lower() not in sys.argv[1:]:
-            continue
-        pasta = raiz / f"OceanEdition{chave}"
-        (pasta / "contents/images").mkdir(parents=True, exist_ok=True)
-        (pasta / "metadata.json").write_text(json.dumps({"KPlugin": {"Id": pasta.name, "Name": f"Ocean Edition - {nome}", "License": "CC-BY-4.0",
-                                                                    "Authors": [{"Name": "Ocean Edition"}]}}, indent=2, ensure_ascii=False))
-        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs><linearGradient id="feixe" x1="1" x2="0"><stop stop-color="{paleta(chave)["aviso"]}" stop-opacity=".34"/><stop offset="1" stop-color="{paleta(chave)["aviso"]}" stop-opacity="0"/></linearGradient></defs>' + "\n".join(CENAS[chave](paleta(chave), 21 + i)) + "</svg>"
-        subprocess.run(["rsvg-convert", "-o", str(pasta / f"contents/images/{W}x{H}.png")], input=svg.encode(), check=True)
-        print("Papel de parede:", nome)
+        for ident, titulo, cena in ((f"OceanEdition{chave}", nome, CENAS[chave]), (f"OceanEdition{chave}Duelo", f"{nome}: duelo de tinta", duelo)):
+            if pedido and ident[12:].lower() not in pedido and not (cena is duelo and "duelo" in pedido):
+                continue
+            pasta = raiz / ident
+            (pasta / "contents/images").mkdir(parents=True, exist_ok=True)
+            (pasta / "metadata.json").write_text(json.dumps({"KPlugin": {"Id": ident, "Name": f"Ocean Edition - {titulo}", "License": "CC-BY-4.0",
+                                                                        "Authors": [{"Name": "Ocean Edition"}]}}, indent=2, ensure_ascii=False))
+            p = paleta(chave)
+            svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs><linearGradient id="feixe" x1="1" x2="0"><stop stop-color="{p["aviso"]}" stop-opacity=".34"/><stop offset="1" stop-color="{p["aviso"]}" stop-opacity="0"/></linearGradient></defs>' + "\n".join(cena(p, 21 + i)) + "</svg>"
+            subprocess.run(["rsvg-convert", "-o", str(pasta / f"contents/images/{W}x{H}.png")], input=svg.encode(), check=True)
+            print("Papel de parede:", titulo)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "OceanEditionCidadeDuelo",
+    "Name": "Ocean Edition - Maré urbana: duelo de tinta",
+    "License": "CC-BY-4.0",
+    "Authors": [
+      {
+        "Name": "Ocean Edition"
+      }
+    ]
+  }
+}

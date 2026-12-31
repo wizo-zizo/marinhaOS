@@ -7,6 +7,7 @@ Inspirado na interface de Splatoon; todos os desenhos daqui são originais.
 ![Porto pirata](docs/porto.png)
 ![Abissal](docs/abissal.png)
 ![Maré urbana](docs/cidade.png)
+![Duelo de tinta, com os widgets](docs/widgets.png)
 
 ## Instalar no CachyOS
 
@@ -44,6 +45,9 @@ Mudanças na moldura das janelas podem pedir sair e entrar na sessão.
 - **Alt+Espaço** (ou Alt+F2) abre o lançador, no lugar do KRunner. As abas são Programas, Temas e Papel de parede. O mesmo atalho fecha.
 - **Paleta na bandeja**, perto do relógio: troca o tema com um clique e abre os papéis de parede.
 - **Área de trabalho:** ícones "Trocar tema" e "Trocar papel de parede". Se apagar, não voltam.
+- **Duelo de tinta:** a aba Papel de parede traz, em cada tema, uma segunda imagem com as duas tintas brigando.
+- **Widgets na área de trabalho:** na paleta da bandeja, aba "Área de trabalho", ligue ou desligue Splatoon Archives, Grizzco Bulletin e Fresh Gear. Segure com o mouse para mudar de lugar.
+- **Suas imagens nas fichas:** o Splatoon Archives usa desenhos próprios. Para ver a arma ou o personagem de verdade, guarde a imagem em `Imagens/Splatoon Archives`, com o nome da lista em `LEIA-ME.txt`.
 - **Seus papéis de parede:** ponha as imagens em `Imagens/Wallpapers`. Elas aparecem com prévia, e as tintas se ajustam de leve à escolhida (Matugen). Cada tema lembra a sua imagem.
 
 | Tema | Papel de parede | |
@@ -59,6 +63,8 @@ Mudanças na moldura das janelas podem pedir sair e entrar na sessão.
 |---|---|
 | `ocean-tema recife` / `abissal` / `porto` / `cidade` | troca a paleta de tudo; também há atalhos no menu |
 | `ocean-tema fundo FOTO` | põe um papel de parede seu e aproxima as duas tintas dele, de leve, com o Matugen |
+| `ocean-tema fundo --duelo` | o papel de parede de disputa de tinta |
+| `ocean-tema mesa arquivos sim` | liga um widget da área de trabalho (`arquivos`, `grizz` ou `roupa`; `nao` desliga) |
 | `ocean-tema fundo --padrao` | volta ao papel de parede e às tintas do tema |
 
 O Matugen só muda o matiz das tintas A e B (até 15° e 8°). Neutros, claridade e contraste não mudam.
@@ -76,6 +82,8 @@ sudo ./boot/instalar-boot.sh --desfazer
 ```
 
 - Tudo que muda é guardado em `/var/lib/ocean-edition`. O menu novo só substitui o atual depois de conferido.
+- O sistema aparece no menu como "MarinhaOS". Para outro nome, ponha `OCEAN_NOME="..."` em `/etc/default/grub`.
+- O menu travou ou reiniciou? `sudo ./boot/instalar-boot.sh --diagnostico` grava um relatório na sua pasta pessoal.
 - O Windows vira a segunda opção, com o nome "Windows 11". Para outro nome, ponha `OCEAN_WINDOWS="Windows 10"` em `/etc/default/grub`.
 - Só mexe no menu se o computador usar GRUB. Com systemd-boot, Limine ou rEFInd, ele avisa e pula.
 - A tela de entrada completa é para o SDDM. O Plasma Login não aceita temas: nele entra só o fundo, ou use `login --usar-sddm` para trocar.
@@ -83,9 +91,15 @@ sudo ./boot/instalar-boot.sh --desfazer
 
 ## O que tem
 
+![Som e redes](docs/paineis.png)
+
 - **Janelas:** moldura com tinta escorrendo, também para fora nos cantos de baixo. Abrem como respingo e fecham como bolha.
 - **Notificações:** caem como pingos e escorrem. Prazo em volta do "fechar", botões de ação, resposta e progresso de cópias. Clique do meio na gota do painel liga "Não perturbe".
-- **Relógio das marés:** calendário com feriados nacionais (Brasil ou Portugal), fase da lua e força da maré, sem internet. A maré é a regra geral de lua nova e cheia; não serve para navegar.
+- **Relógio das marés:** calendário com feriados nacionais (Brasil ou Portugal), fase da lua e força da maré. A maré é a regra geral de lua nova e cheia; não serve para navegar.
+- **Previsão do tempo** dentro do calendário. Escolha a cidade ali mesmo; só então ele usa a internet, com os dados do [Open-Meteo](https://open-meteo.com) (CC BY 4.0, uso não comercial). Substitui o widget de tempo da bandeja.
+- **Som e redes** em painéis próprios: saídas, entradas e volume de cada programa; Wi-Fi, cabo e VPN, com senha, detalhes e "esquecer".
+- **Tela de bloqueio** no desenho da tela de entrada. Vale para o Plasma 6.8; em outra versão, volta sozinha à tela padrão até ser testada.
+- **Splatoon Archives, Grizzco Bulletin e Fresh Gear:** widgets com armas, personagens, recados e uma peça de roupa por dia. Os textos estão em `widgets/org.oceanedition.*/contents/dados/*.json`; edite e reinstale.
 - **Botões, seletores, controles, dicas e menus** no mesmo desenho, pelo Union. Trocam de cor com os programas abertos.
 - **Ícones** da bandeja, das Configurações e dos programas comuns. Navegadores são bússolas de cores diferentes.
 - **Firefox, Chrome e parentes** usam a moldura do sistema; programas GTK ganham a barra de tinta. Feche o navegador antes de instalar.
@@ -102,6 +116,7 @@ sudo ./boot/instalar-boot.sh --desfazer
 - Firefox, Chrome e programas GTK mudam de cor quando são reabertos.
 - A moldura combina com borda e botões de tamanho Normal.
 - Steam, Discord e outros que desenham a própria janela não usam a moldura. Flatpaks seguem o tema só em parte.
+- Splatoon e os nomes de armas, personagens e marcas são da Nintendo. Este é um projeto de fã, sem ligação com ela, e não inclui artes do jogo.
 
 ## Mexer no tema
 
