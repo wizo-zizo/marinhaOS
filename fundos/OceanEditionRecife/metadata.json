@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "OceanEditionRecife",
+    "Name": "Ocean Edition - Recife neon",
+    "License": "CC-BY-4.0",
+    "Authors": [
+      {
+        "Name": "Ocean Edition"
+      }
+    ]
+  }
+}

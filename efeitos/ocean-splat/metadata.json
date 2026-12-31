@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Id": "ocean-splat", "Name": "Respingo e bolha",
+        "Description": "A janela abre como um respingo de tinta e fecha como uma bolha.",
+        "Category": "Window Open/Close Animation", "EnabledByDefault": false, "License": "MIT", "Version": "0.2",
+        "Icon": "preferences-system-windows-effect-scale", "Authors": [{ "Name": "Ocean Edition" }]
+    },
+    "X-KDE-Ordering": 60,
+    "X-KWin-Exclusive-Category": "toplevel-open-close-animation",
+    "X-Plasma-API": "javascript"
+}

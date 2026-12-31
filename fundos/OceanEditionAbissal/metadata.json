@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "OceanEditionAbissal",
+    "Name": "Ocean Edition - Abissal",
+    "License": "CC-BY-4.0",
+    "Authors": [
+      {
+        "Name": "Ocean Edition"
+      }
+    ]
+  }
+}

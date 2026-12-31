@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.oceanedition.relogio",
+        "Name": "Relógio das marés",
+        "Description": "Relógio e calendário de tinta, com feriados, lua e maré.",
+        "Icon": "office-calendar",
+        "Category": "Date and Time",
+        "License": "MIT",
+        "Version": "0.2",
+        "EnabledByDefault": true,
+        "Authors": [{ "Name": "Ocean Edition" }]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.time", "org.kde.plasma.date"]
+}

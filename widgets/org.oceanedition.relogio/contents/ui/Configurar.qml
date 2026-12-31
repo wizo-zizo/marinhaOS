@@ -1,0 +1,24 @@
+import QtQuick
+import QtQuick.Controls
+import org.kde.kirigami as Kirigami
+import org.kde.kcmutils as KCM
+
+KCM.SimpleKCM {
+    property string cfg_feriados
+    property string cfg_feriadosDefault
+    property alias cfg_segunda: segunda.checked
+    property bool cfg_segundaDefault
+    property alias cfg_data: data.checked
+    property bool cfg_dataDefault
+    Kirigami.FormLayout {
+        ComboBox {
+            Kirigami.FormData.label: "Feriados:"
+            textRole: "nome"; valueRole: "id"
+            model: [{ id: "br", nome: "Brasil" }, { id: "pt", nome: "Portugal" }, { id: "", nome: "Nenhum" }]
+            Component.onCompleted: currentIndex = Math.max(0, indexOfValue(cfg_feriados))
+            onActivated: cfg_feriados = currentValue
+        }
+        CheckBox { id: segunda; text: "A semana começa na segunda" }
+        CheckBox { id: data; text: "Mostrar a data no painel" }
+    }
+}

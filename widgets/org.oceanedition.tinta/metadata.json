@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.oceanedition.tinta",
+        "Name": "Pingos de tinta",
+        "Description": "Notificações que caem como pingos de tinta. Entra no lugar do widget Notificações.",
+        "Icon": "preferences-desktop-notification-bell",
+        "Category": "Tasks",
+        "License": "MIT",
+        "Version": "0.2",
+        "EnabledByDefault": false,
+        "Authors": [{ "Name": "Ocean Edition" }]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "SystemServices"
+}

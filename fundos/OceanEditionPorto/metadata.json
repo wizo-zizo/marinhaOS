@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "OceanEditionPorto",
+    "Name": "Ocean Edition - Porto pirata",
+    "License": "CC-BY-4.0",
+    "Authors": [
+      {
+        "Name": "Ocean Edition"
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Troca a paleta do computador inteiro.
+#   ocean-tema recife | abissal | porto | proximo | qual
+#   ocean-tema fundo FOTO     papel de parede seu; as duas tintas se ajustam de leve a ele (Matugen)
+#   ocean-tema fundo --padrao volta ao papel de parede e às tintas do tema
+#   ocean-tema atualizar      baixa a versão nova do repositório e reaplica
+set -u
+dados="${XDG_DATA_HOME:-$HOME/.local/share}"; conf="${XDG_CONFIG_HOME:-$HOME/.config}"; estado="${XDG_STATE_HOME:-$HOME/.local/state}/ocean-edition"
+mkdir -p "$estado"
+atual="$(cat "$estado/paleta" 2>/dev/null || echo recife)"
+tem() { command -v "$1" >/dev/null 2>&1; }
+if [ "${1:-}" = atualizar ]; then
+  pasta="$(cat "$estado/repositorio" 2>/dev/null)"
+  [ -x "$pasta/install.sh" ] || { echo "Não achei a pasta do repositório. Rode ./install.sh --atualizar de dentro dela." >&2; exit 1; }
+  exec "$pasta/install.sh" --atualizar
+fi
+if [ "${1:-}" = fundo ]; then
+  foto="${2:-}"; gera="$dados/ocean-edition/geradores"
+  if [ "$foto" = --padrao ]; then rm -f "$estado/foto"; python3 "$gera/ocean_mare.py" --desligar
+  else
+    [ -f "$foto" ] || { echo "Não achei a imagem: $foto" >&2; exit 2; }
+    foto="$(realpath "$foto")"; echo "$foto" > "$estado/foto"
+    if tem matugen; then python3 "$gera/ocean_mare.py" "$foto" || exit 1; else echo "Sem o matugen, só o papel de parede muda. Para as tintas seguirem a foto: sudo pacman -S matugen"; fi
+  fi
+  python3 "$gera/gerar.py" >/dev/null || exit 1
+  set -- "$atual"
+fi
+alvo="${1:-proximo}"; alvo="${alvo,,}"; alvo="${alvo#oceanedition}"
+case "$alvo" in
+  qual) echo "$atual"; exit 0;;
+  proximo|próximo) case "$atual" in recife) alvo=abissal;; abissal) alvo=porto;; *) alvo=recife;; esac;;
+  recife|abissal|porto) ;;
+  *) echo "Uso: ocean-tema recife | abissal | porto | proximo | qual | fundo FOTO | atualizar" >&2; exit 2;;
+esac
+ident="OceanEdition${alvo^}"
+gravar() { kwriteconfig6 "$@" >/dev/null 2>&1 || true; }
+
+# Kvantum: grava direto, sem abrir o gerenciador
+mkdir -p "$conf/Kvantum"
+gravar --file "$conf/Kvantum/kvantum.kvconfig" --group General --key theme "$ident"
+# Uma cor de destaque escolhida à mão esconderia a tinta da paleta
+gravar --file kdeglobals --group General --key AccentColor --delete ""
+gravar --file kdeglobals --group General --key LastUsedCustomAccentColor --delete ""
+# Tinta usada pelos efeitos de abrir e fechar janelas
+tinta="$(sed -n '/^\[WM\]/,/^\[/s/^activeBackground=//p' "$dados/color-schemes/$ident.colors" 2>/dev/null)"
+[ -n "$tinta" ] && gravar --file kwinrc --group Effect-ocean-splat --key Tinta "$tinta"
+# A moldura combina com a borda Normal; os outros tamanhos desalinham as gotas
+gravar --file kwinrc --group org.kde.kdecoration2 --key BorderSize Normal
+gravar --file kwinrc --group org.kde.kdecoration2 --key BorderSizeAuto false
+
+tem plasma-apply-lookandfeel && plasma-apply-lookandfeel -a "org.oceanedition.$alvo" >/dev/null 2>&1
+# mesmo nome, cores novas: sem isto o Plasma acha que nada mudou
+tem plasma-apply-colorscheme && { plasma-apply-colorscheme BreezeDark; plasma-apply-colorscheme "$ident"; } >/dev/null 2>&1
+fundo="$dados/wallpapers/OceanEdition${alvo^}"; [ -f "$estado/foto" ] && fundo="$(cat "$estado/foto")"
+if [ -e "$fundo" ] && tem plasma-apply-wallpaperimage; then plasma-apply-wallpaperimage "$fundo" >/dev/null 2>&1 || true; fi
+
+# Terminal: "atual" aponta para a paleta em uso
+ln -sfn "$alvo" "$dados/ocean-edition/cores/atual"
+mkdir -p "$dados/konsole"; cp "$dados/ocean-edition/cores/atual/OceanEdition.colorscheme" "$dados/konsole/" 2>/dev/null
+tem kitty && pkill -USR1 -x kitty 2>/dev/null
+for q in qdbus6 qdbus-qt6 qdbus; do tem "$q" && { "$q" org.kde.KWin /KWin reconfigure >/dev/null 2>&1; "$q" org.kde.KWin /Effects org.kde.kwin.Effects.reconfigureEffect ocean-splat >/dev/null 2>&1; break; }; done
+echo "$alvo" > "$estado/paleta"

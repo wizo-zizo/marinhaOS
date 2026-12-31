@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# Instala o Ocean Edition no KDE Plasma 6. Só escreve na sua pasta pessoal; não precisa de sudo.
+#
+#   ./install.sh                     instala os arquivos, sem mudar nada na tela
+#   ./install.sh --aplicar           instala e liga o tema (paleta Recife neon)
+#   ./install.sh --aplicar abissal   o mesmo, já na paleta Abissal (ou porto)
+#   ./install.sh --atualizar         baixa as novidades do repositório e reaplica, sem trocar sua paleta nem seu fundo
+#   ./install.sh --desinstalar       remove tudo e devolve o visual anterior
+set -euo pipefail
+aqui="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+dados="${XDG_DATA_HOME:-$HOME/.local/share}"; conf="${XDG_CONFIG_HOME:-$HOME/.config}"; bin="$HOME/.local/bin"
+estado="${XDG_STATE_HOME:-$HOME/.local/state}/ocean-edition"
+aplicar=0 remover=0 atualizar=0 paleta="$(cat "$estado/paleta" 2>/dev/null || echo recife)"
+for a in "$@"; do case "$a" in
+  --aplicar) aplicar=1;; --desinstalar) remover=1;; --atualizar) atualizar=1;; recife|abissal|porto) paleta="$a";;
+  -h|--help|--ajuda) sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0;;
+  *) echo "Opção desconhecida: $a (veja --ajuda)" >&2; exit 2;; esac; done
+[ "$(id -u)" -ne 0 ] || { echo "Rode sem sudo." >&2; exit 1; }
+tem() { command -v "$1" >/dev/null 2>&1; }
+diz() { printf '  %s\n' "$*"; }
+ler() { kreadconfig6 --file "$1" --group "$2" --key "$3" --default "${4:-}"; }
+gravar() { if [ -n "$4" ]; then kwriteconfig6 --file "$1" --group "$2" --key "$3" "$4"; else kwriteconfig6 --file "$1" --group "$2" --key "$3" --delete ""; fi; }
+# o que é guardado antes de aplicar e devolvido ao desinstalar: arquivo|grupo|chave
+CHAVES="kdeglobals|WM|activeFont
+kdeglobals|General|font
+kdeglobals|General|AccentColor
+kdeglobals|General|LastUsedCustomAccentColor
+kwinrc|org.kde.kdecoration2|BorderSize
+kwinrc|org.kde.kdecoration2|BorderSizeAuto
+kwinrc|Plugins|scaleEnabled
+kwinrc|Plugins|fadeEnabled
+kwinrc|Plugins|glideEnabled
+kwinrc|Plugins|ocean-splatEnabled
+konsolerc|Desktop Entry|DefaultProfile"
+
+no_plasma() {   # roda o script de widgets dentro do Plasma e reinicia o painel
+  python3 - "$1" "$2" <<'P' || return 1
+import subprocess, sys
+codigo = f"var LIGAR = {sys.argv[1]};\n" + open(sys.argv[2]).read()
+for q in ("qdbus6", "qdbus-qt6", "qdbus"):
+    try:
+        r = subprocess.run([q, "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", codigo], capture_output=True, text=True)
+        sys.exit(r.returncode)
+    except FileNotFoundError:
+        continue
+sys.exit(1)
+P
+}
+reiniciar_painel() {
+  if tem systemctl && systemctl --user is-active --quiet plasma-plasmashell.service; then systemctl --user restart plasma-plasmashell.service || true
+  else diz "Saia da sessão e entre de novo para o painel atualizar."; fi
+}
+
+if [ $atualizar = 1 ]; then
+  tem git || { echo "Falta o git: sudo pacman -S git" >&2; exit 1; }
+  git -C "$aqui" rev-parse --git-dir >/dev/null 2>&1 || { echo "Esta pasta não veio do git clone, então não há de onde atualizar: $aqui" >&2; exit 1; }
+  antes="$(git -C "$aqui" rev-parse HEAD)"
+  echo "Procurando novidades…"
+  git -C "$aqui" pull --ff-only --quiet || { echo "Não deu para baixar. Se você mudou arquivos aqui, guarde com: git -C \"$aqui\" stash" >&2; exit 1; }
+  if [ "$antes" = "$(git -C "$aqui" rev-parse HEAD)" ] && [ "$antes" = "$(cat "$estado/versao" 2>/dev/null)" ]; then echo "Já está na última versão."; exit 0; fi
+  git -C "$aqui" log --format='  - %s' "$antes..HEAD"
+  exec "$aqui/install.sh" --aplicar      # já com o instalador novo
+fi
+
+if [ $remover = 1 ]; then
+  [ -f "$dados/ocean-edition/ocean-widgets.js" ] && no_plasma false "$dados/ocean-edition/ocean-widgets.js" >/dev/null 2>&1 || true
+  if [ -f "$estado/antes" ]; then
+    while IFS='|' read -r f g k v; do gravar "$f" "$g" "$k" "$v"; done < "$estado/antes"
+    tem plasma-apply-lookandfeel && plasma-apply-lookandfeel -a "$(cat "$estado/tema-antes")" >/dev/null 2>&1 || true
+    [ -f "$estado/kvantum-antes" ] && cp "$estado/kvantum-antes" "$conf/Kvantum/kvantum.kvconfig"
+    [ -s "$estado/fundo-antes" ] && tem plasma-apply-wallpaperimage && plasma-apply-wallpaperimage "$(cat "$estado/fundo-antes")" >/dev/null 2>&1 || true
+  fi
+  for p in Recife Abissal Porto; do
+    rm -rf "$dados/color-schemes/OceanEdition$p.colors" "$dados/plasma/look-and-feel/org.oceanedition.${p,,}" "$dados/aurorae/themes/OceanEdition$p" \
+           "$conf/Kvantum/OceanEdition$p" "$dados/icons/OceanEdition$p" "$dados/wallpapers/OceanEdition$p" "$dados/applications/ocean-${p,,}.desktop"
+  done
+  rm -rf "$dados/plasma/desktoptheme/OceanEdition" "$dados/plasma/plasmoids/org.oceanedition.tinta" "$dados/plasma/plasmoids/org.oceanedition.relogio" \
+         "$dados/kwin/effects/ocean-splat" "$dados/konsole/OceanEdition.colorscheme" "$dados/konsole/OceanEdition.profile" \
+         "$dados/fonts/ocean-edition" "$dados/ocean-edition" "$conf/ocean-edition" "$bin/ocean-tema" "$estado"
+  tem fc-cache && fc-cache "$dados/fonts" >/dev/null 2>&1 || true
+  reiniciar_painel
+  echo "Ocean Edition removido."; exit 0
+fi
+
+echo "Ocean Edition"
+falta=(); tem kvantummanager || falta+=(kvantum); tem python3 || falta+=(python); tem kwriteconfig6 || falta+=(kconfig)
+[ ${#falta[@]} = 0 ] || { echo "Falta instalar antes: sudo pacman -S --needed ${falta[*]}" >&2; exit 1; }
+tem matugen || diz "Opcional, para as tintas seguirem seu papel de parede: sudo pacman -S matugen"
+
+troca() { rm -rf "$2"; mkdir -p "$(dirname "$2")"; cp -r "$1" "$2"; }
+mkdir -p "$bin" "$estado" "$dados/applications" "$dados/konsole"
+troca "$aqui/fontes" "$dados/fonts/ocean-edition"; tem fc-cache && fc-cache "$dados/fonts" >/dev/null 2>&1 || true
+for w in tinta relogio; do troca "$aqui/widgets/org.oceanedition.$w" "$dados/plasma/plasmoids/org.oceanedition.$w"; done
+troca "$aqui/efeitos/ocean-splat" "$dados/kwin/effects/ocean-splat"
+for p in Recife Abissal Porto; do troca "$aqui/fundos/OceanEdition$p" "$dados/wallpapers/OceanEdition$p"; done
+troca "$aqui/geradores" "$dados/ocean-edition/geradores"; rm -rf "$dados/ocean-edition/geradores/__pycache__"
+cp "$aqui/bin/ocean-widgets.js" "$dados/ocean-edition/"; install -m755 "$aqui/bin/ocean-tema" "$bin/ocean-tema"
+python3 "$dados/ocean-edition/geradores/gerar.py" | sed 's/^/  /'
+nome() { case $1 in recife) echo "Recife neon";; abissal) echo "Abissal";; porto) echo "Porto pirata";; esac; }
+for p in recife abissal porto; do
+  printf '[Desktop Entry]\nType=Application\nName=Ocean Edition - %s\nComment=Mudar as cores do computador\nExec="%s" %s\nIcon=ocean-edition\nCategories=Settings;\n' "$(nome $p)" "$bin/ocean-tema" $p > "$dados/applications/ocean-$p.desktop"
+done
+printf '[Appearance]\nColorScheme=OceanEdition\n\n[General]\nName=Ocean Edition\nParent=FALLBACK/\n' > "$dados/konsole/OceanEdition.profile"
+echo "$aqui" > "$estado/repositorio"
+git -C "$aqui" rev-parse HEAD > "$estado/versao" 2>/dev/null || rm -f "$estado/versao"
+diz "Arquivos instalados. Trocar de paleta: ocean-tema recife | abissal | porto"
+
+if [ $aplicar = 1 ]; then
+  if [ ! -f "$estado/antes" ]; then
+    while IFS='|' read -r f g k; do printf '%s|%s|%s|%s\n' "$f" "$g" "$k" "$(ler "$f" "$g" "$k")"; done <<< "$CHAVES" > "$estado/antes"
+    ler kdeglobals KDE LookAndFeelPackage org.kde.breezedark.desktop > "$estado/tema-antes"
+    [ -f "$conf/Kvantum/kvantum.kvconfig" ] && cp "$conf/Kvantum/kvantum.kvconfig" "$estado/kvantum-antes"
+    sed -n 's/^Image=\(file:\/\/\)\{0,1\}//p' "$conf/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null | head -1 > "$estado/fundo-antes" || true
+  fi
+  gravar kdeglobals WM activeFont "Titan One,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+  gravar kdeglobals General font "Nunito,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1"
+  gravar konsolerc "Desktop Entry" DefaultProfile OceanEdition.profile
+  for k in scale fade glide; do gravar kwinrc Plugins ${k}Enabled false; done
+  gravar kwinrc Plugins ocean-splatEnabled true
+  "$bin/ocean-tema" "$paleta"
+  if no_plasma true "$dados/ocean-edition/ocean-widgets.js" >/dev/null 2>&1; then sleep 1; reiniciar_painel; diz "Relógio e notificações trocados no painel."
+  else diz "Não achei o Plasma aberto. Entre na sessão e rode de novo: ./install.sh --aplicar"; fi
+  diz "Tema ligado. Programas já abertos mudam quando forem reabertos."
+fi
