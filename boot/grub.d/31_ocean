@@ -4,7 +4,7 @@
 linux="$(rodar 10_linux)"
 case "$(printf '%s\n' "$linux" | sed '/^submenu /,$d')" in *menuentry\ *) ;; *) linux="";; esac   # o 10_ocean já mostrou tudo
 resto="$(printf '%s\n' "$linux" | sed -n '/^submenu /,$p')"
-novo="$(printf '%s\n' "$resto" | sed "s/^submenu '[^']*'/submenu 'Outras versões do sistema' --class ferramentas/")"
+novo="$(printf '%s\n' "$resto" | sed "s/^submenu '[^']*'/submenu 'Outras versões do sistema' --class ferramentas/; s/^\([[:space:]]*menuentry '\)[^',]*,/\1$nome,/")"
 conferir "$novo" || novo="$resto"
 [ -n "$novo" ] && printf '%s\n' "$novo"
 placa="$(rodar 30_uefi-firmware)"

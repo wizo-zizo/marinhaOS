@@ -6,10 +6,13 @@ outros="$(rodar 30_os-prober)"
 simples="$(printf '%s\n' "$linux" | sed '/^submenu /,$d')"
 case "$simples" in *menuentry\ *) ;; *) simples="$linux";; esac
 conferir "$simples" || simples="$linux"
+# só o nome no menu muda; a identificação da entrada continua a mesma
+batizado="$(printf '%s\n' "$simples" | sed "s/^menuentry '[^']*'/menuentry '$nome'/")"
+[ "$(printf '%s\n' "$batizado" | grep -c "^menuentry '$nome'")" = 1 ] && conferir "$batizado" && simples="$batizado"
 printf '%s\n' "$simples"
 
-janelas="$(grep -s '^OCEAN_WINDOWS=' /etc/default/grub | tail -1 | cut -d= -f2- | tr -d "\"'")"
-nomes="$(printf '%s\n' "$outros" | sed "s/^\(menuentry '\)Windows[^']*'/\1${janelas:-Windows 11}'/")"
+janelas="$(opcao OCEAN_WINDOWS "Windows 11")"
+nomes="$(printf '%s\n' "$outros" | sed "s/^\(menuentry '\)Windows[^']*'/\1$janelas'/")"
 # dois Windows com o mesmo nome confundem: aí ficam os nomes originais
-[ "$(printf '%s\n' "$nomes" | grep -c "^menuentry '${janelas:-Windows 11}'")" -le 1 ] && conferir "$nomes" || nomes="$outros"
+[ "$(printf '%s\n' "$nomes" | grep -c "^menuentry '$janelas'")" -le 1 ] && conferir "$nomes" || nomes="$outros"
 printf '%s\n' "$nomes"

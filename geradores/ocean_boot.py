@@ -111,7 +111,7 @@ def grub(cena):
     # ícones: desenho próprio, sem logotipo de ninguém
     janela = S.F(S.circ(24, 24, 15)) + S.K("M15.5 17.5Q19 15.6 22.4 15.4V22.6H14.2Q14.4 19.6 15.5 17.5ZM25.6 15.4Q29 15.6 32.5 17.5Q33.6 19.6 33.8 22.6H25.6ZM14.2 25.4H22.4V32.6Q19 32.4 15.5 30.5Q14.4 28.4 14.2 25.4ZM25.6 25.4H33.8Q33.6 28.4 32.5 30.5Q29 32.4 25.6 32.6Z")
     from ocean_icones import ANCORA, TIMAO, VELEIRO, mancha
-    for nomes, corpo, cor, sem in (("cachyos arch linux gnu-linux", VELEIRO, a, 3), ("windows windows11", janela, RE["a"], 6), ("ferramentas", TIMAO, AB["nevoa"], 8), ("placa efi", ANCORA, AB["nevoa"], 11)):
+    for nomes, corpo, cor, sem in (("cachyos marinhaos arch linux gnu-linux", VELEIRO, a, 3), ("windows windows11", janela, RE["a"], 6), ("ferramentas", TIMAO, AB["nevoa"], 8), ("placa efi", ANCORA, AB["nevoa"], 11)):
         for nome in nomes.split():
             corpo_ = corpo.replace('class="f"', f'fill="{AB["abismo"]}"').replace('class="k"', f'fill="{es}"').replace('class="t g"', f'fill="none" stroke="{AB["abismo"]}" stroke-width="3.4"').replace('class="t"', f'fill="none" stroke="{AB["abismo"]}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"').replace('class="c"', f'fill="none" stroke="{es}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"')
             png(mancha(cor, sem) + corpo_, 56, 56, d / f"icons/{nome}.png", (0, 0, 48, 48))
@@ -133,11 +133,13 @@ title-text: ""
 desktop-image: "fundo.png"
 desktop-image-scale-method: "crop"
 desktop-color: "{FUNDO}"
-terminal-font: "Ocean dica Regular 17"
-terminal-left: "10%"
-terminal-top: "10%"
-terminal-width: "80%"
-terminal-height: "80%"
+# Fonte fixa do próprio GRUB e tela inteira. Uma fonte larga aqui deixa o GRUB sem terminal em telas
+# pequenas, e aí ele reinicia ou trava no Enter (o erro só aparece ao sair do menu).
+terminal-font: "Unifont Regular 16"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
 terminal-border: "0"
 
 + label {{ left = 8% top = 17% width = 46% align = "left" font = "Ocean titulo Regular 58" color = "{es}" text = "Escolha o rumo" }}

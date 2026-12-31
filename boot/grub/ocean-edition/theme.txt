@@ -3,11 +3,13 @@ title-text: ""
 desktop-image: "fundo.png"
 desktop-image-scale-method: "crop"
 desktop-color: "#050409"
-terminal-font: "Ocean dica Regular 17"
-terminal-left: "10%"
-terminal-top: "10%"
-terminal-width: "80%"
-terminal-height: "80%"
+# Fonte fixa do próprio GRUB e tela inteira. Uma fonte larga aqui deixa o GRUB sem terminal em telas
+# pequenas, e aí ele reinicia ou trava no Enter (o erro só aparece ao sair do menu).
+terminal-font: "Unifont Regular 16"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
 terminal-border: "0"
 
 + label { left = 8% top = 17% width = 46% align = "left" font = "Ocean titulo Regular 58" color = "#e5e1ef" text = "Escolha o rumo" }

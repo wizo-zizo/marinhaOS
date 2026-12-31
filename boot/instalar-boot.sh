@@ -5,14 +5,15 @@
 #   sudo ./boot/instalar-boot.sh                instala as três partes que este computador tiver
 #   sudo ./boot/instalar-boot.sh grub           só o menu (ou: plymouth, login)
 #   sudo ./boot/instalar-boot.sh --desfazer     devolve o que havia antes
+#   sudo ./boot/instalar-boot.sh --diagnostico  junta num arquivo o que ajuda a entender uma falha
 #   opções: --sem-windows   não procurar o Windows      --usar-sddm   trocar o Plasma Login pelo SDDM
 set -euo pipefail
 aqui="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 guarda=/var/lib/ocean-edition
-partes=() desfazer=0 windows=1 usar_sddm=0
+partes=() diagnostico=0 desfazer=0 windows=1 usar_sddm=0
 for a in "$@"; do case "$a" in
-  grub|plymouth|login) partes+=("$a");; --desfazer) desfazer=1;; --sem-windows) windows=0;; --usar-sddm) usar_sddm=1;;
-  -h|--help|--ajuda) sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0;;
+  grub|plymouth|login) partes+=("$a");; --desfazer) desfazer=1;; --diagnostico) diagnostico=1;; --sem-windows) windows=0;; --usar-sddm) usar_sddm=1;;
+  -h|--help|--ajuda) sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0;;
   *) echo "Opção desconhecida: $a (veja --ajuda)" >&2; exit 2;; esac; done
 [ ${#partes[@]} -gt 0 ] || partes=(grub plymouth login)
 [ "$(id -u)" = 0 ] || { echo "Esta parte precisa de sudo: sudo $0 $*" >&2; exit 1; }
@@ -32,6 +33,19 @@ devolver() {      # devolver ARQUIVO NOME
 # troca CHAVE=valor num arquivo, ou acrescenta no fim
 por() { if grep -q "^$2=" "$1"; then sed -i "s|^$2=.*|$2=$3|" "$1"; else printf '%s=%s\n' "$2" "$3" >> "$1"; fi; }
 
+if [ $diagnostico = 1 ]; then
+  dono="$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)"; saida="$dono/marinhaos-diagnostico.txt"
+  {
+    ver() { echo; echo "### $*"; "$@" 2>&1 || true; }
+    [ -d /sys/firmware/efi ] && echo "Firmware: UEFI" || echo "Firmware: BIOS"
+    ver uname -r; ver grub-install --version; ver cat /sys/class/graphics/fb0/virtual_size; ver cat /proc/cmdline
+    ver ls -la /boot /boot/grub /boot/grub/themes/ocean-edition /etc/grub.d; ver df -h /boot; ver grep -v "^#" /etc/default/grub
+    ver grep "^HOOKS" /etc/mkinitcpio.conf; ver tail -30 "$guarda/imagem.log"; ver cat /boot/grub/grub.cfg; ver journalctl -b -1 -p 3 --no-pager -n 40
+  } > "$saida"
+  if [ -n "${SUDO_USER:-}" ]; then chown "$SUDO_USER" "$saida"; fi
+  echo "Pronto: $saida"; exit 0
+fi
+
 menu_novo() {     # gera o grub.cfg ao lado, confere e só então troca
   local cfg=/boot/grub/grub.cfg novo=/boot/grub/grub.cfg.ocean
   if grub-mkconfig -o "$novo" >/dev/null 2>&1 && grub-script-check "$novo" && grep -q "^menuentry " "$novo"; then mv -f "$novo" "$cfg"
@@ -45,6 +59,7 @@ imagem_de_inicio() {
 desfazer_grub() {
   if [ ! -e "$guarda/grub-default" ]; then return 0; fi
   devolver /etc/default/grub grub-default
+  devolver /etc/xdg/kcm-about-distrorc sobre
   rm -rf /boot/grub/themes/ocean-edition
   rm -f /etc/grub.d/10_ocean /etc/grub.d/31_ocean /etc/grub.d/ocean-comum
   if [ -f "$guarda/grub-scripts" ]; then while read -r x; do chmod +x "/etc/grub.d/$x" 2>/dev/null || true; done < "$guarda/grub-scripts"; rm -f /var/lib/ocean-edition/grub-scripts; fi
@@ -92,6 +107,9 @@ if quer grub; then
     install -m644 "$aqui/grub.d/ocean-comum" /etc/grub.d/; install -m755 "$aqui/grub.d/10_ocean" "$aqui/grub.d/31_ocean" /etc/grub.d/
     [ -f "$guarda/grub-scripts" ] || for x in 10_linux 30_os-prober 30_uefi-firmware; do if [ -x "/etc/grub.d/$x" ]; then echo "$x"; fi; done > "$guarda/grub-scripts"
     for x in 10_linux 30_os-prober 30_uefi-firmware; do chmod -x "/etc/grub.d/$x" 2>/dev/null || true; done
+    # o mesmo nome em Configurações, Sobre o sistema; os arquivos do CachyOS não são tocados
+    guardar /etc/xdg/kcm-about-distrorc sobre
+    mkdir -p /etc/xdg; printf '[General]\nName=MarinhaOS\nVariant=sobre CachyOS\n' > /etc/xdg/kcm-about-distrorc
     if menu_novo; then diz "Menu do GRUB pronto:"; grep -E "^(menuentry|submenu) " /boot/grub/grub.cfg | sed "s/^[a-z]* '\([^']*\)'.*/    \1/"
     else diz "O menu novo não passou na conferência. Voltando ao que era."; desfazer_grub; fi
   else diz "Este computador não usa o GRUB (o CachyOS também oferece systemd-boot, Limine e rEFInd). Menu mantido como está."; fi
