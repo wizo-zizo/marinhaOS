@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.oceanedition.rede",
+        "Name": "Redes",
+        "Description": "Wi-Fi, cabo e VPN no desenho do Ocean Edition.",
+        "Icon": "network-wireless",
+        "Category": "System Information",
+        "License": "MIT",
+        "Version": "0.4",
+        "EnabledByDefault": false,
+        "Authors": [
+            {
+                "Name": "Ocean Edition"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "Hardware"
+}

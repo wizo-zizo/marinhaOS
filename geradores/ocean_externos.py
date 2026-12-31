@@ -80,7 +80,11 @@ check:checked, radio:checked {{ background: {a}; border-color: {a}; color: {ab};
 popover > contents, menu, .context-menu {{ background: {fu}; border: 2.5px solid {mix(re_, a, .6)}; border-radius: 17px 9px 18px 8px; }}
 tooltip, tooltip.background {{ background: {a}; color: {ab}; border: 2px solid {ab}; border-radius: 5px 13px 6px 12px; box-shadow: none; }}
 tooltip * {{ color: {ab}; background: transparent; font-weight: 800; }}
-row:selected, treeview:selected, listview > row:selected {{ background: {p["molhado"]}; color: {es}; }}
+@keyframes listras {{ to {{ background-position: 28px 0, 0 0; }} }}
+progressbar progress, scale highlight, switch:checked {{
+  background-image: linear-gradient(-45deg, alpha(white,.26) 25%, transparent 25%, transparent 50%, alpha(white,.26) 50%, alpha(white,.26) 75%, transparent 75%), linear-gradient({a}, {a}); background-size: 28px 28px, auto; }}
+progressbar progress {{ animation: listras 1.2s linear infinite; }}
+row:selected, treeview:selected, listview > row:selected {{ background: {a}; color: {ab}; }}
 """
     return css
 

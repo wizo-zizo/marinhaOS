@@ -372,3 +372,80 @@ tabbutton {
         &[direction="bottom"] { border: none; border-top: 3px solid var(--tinta); }
     }
 }
+
+/* ================= mais Splatoon =================
+ * Bloco de tinta cheia com listras de barra de carregamento no que está escolhido,
+ * contorno preto grosso e sombra dura deslocada nos controles.
+ */
+button, roundbutton, delaybutton, combobox, toolbutton.raised {
+    border: 2.5px solid var(--sombra);
+    box-shadow: 3px 3px 0px 0px var(--sombra);
+    &:hovered { border: 2.5px solid var(--sombra); }
+    &:visual-focus { border: 2.5px solid var(--tinta); }
+    &:checked { border: 2.5px solid var(--sombra); }
+    &:pressed { border: 2.5px solid var(--sombra); box-shadow: none; }
+    &:disabled { border: 2.5px solid var(--fundo-raso); box-shadow: none; }
+}
+button.flat, combobox.flat, roundbutton.flat { border: none; box-shadow: none; }
+textfield, textarea, searchfield, spinbox, combobox.editable {
+    border: 2.5px solid var(--linha);
+    box-shadow: 3px 3px 0px 0px var(--sombra);
+    &:hovered { border: 2.5px solid var(--nevoa); }
+    &:active-focus, &:visual-focus { border: 2.5px solid var(--tinta); box-shadow: 3px 3px 0px 0px var(--sombra); outline: none; }
+    &:disabled { border: 2.5px solid var(--fundo-raso); box-shadow: none; }
+}
+combobox.editable { padding: 0px 6px 0px 10px; }
+textfield, searchfield { padding: 2px 11px; }
+itemdelegate, checkdelegate, radiodelegate, switchdelegate, swipedelegate {
+    &:pressed, &:highlighted {
+        color: var(--abismo);
+        icon-color: var(--abismo);
+        background-color: var(--tinta);
+        background-image: url("../images/listras-item.svg") mask mix(var(--tinta), rgb(255, 255, 255), 0.2);
+        border: 2.5px solid var(--sombra);
+    }
+}
+/* o painel Locais do Dolphin escreve em cor clara mesmo no item escolhido: aqui a tinta entra diluída */
+itemviewitem {
+    &:pressed, &:highlighted { color: var(--espuma); icon-color: var(--espuma); background-color: mix(var(--fundo), var(--tinta), 0.34); background-image: url("../images/listras-linha.svg") mask mix(var(--fundo), var(--tinta), 0.44); border: 2.5px solid var(--tinta); }
+}
+graphicsview itemviewitem:highlighted { color: var(--espuma); background-image: none; background-color: var(--molhado); border: 2.5px solid var(--tinta); }
+menuitem, menubaritem {
+    &:hovered, &.with-submenu:highlighted, &:highlighted, &:pressed { color: var(--abismo); icon-color: var(--abismo); background-color: var(--tinta); border: 2.5px solid var(--sombra); }
+}
+switch, switchdelegate {
+    & > indicator {
+        width: 52px;
+        height: 26px;
+        background-color: var(--abismo);
+        border: 2.5px solid var(--sombra);
+        box-shadow: 0px 0px 0px 1.5px var(--linha);
+        border-top-left-radius: 9px; border-top-right-radius: 7px; border-bottom-right-radius: 10px; border-bottom-left-radius: 6px;
+        & > handle { width: 24px; height: 24px; background-color: var(--nevoa); border: 3px solid var(--sombra); border-top-left-radius: 8px; border-top-right-radius: 7px; border-bottom-right-radius: 9px; border-bottom-left-radius: 6px; }
+    }
+    &:hovered > indicator { border: 2.5px solid var(--sombra); box-shadow: 0px 0px 0px 2px var(--tinta); }
+    &:checked > indicator {
+        background-color: var(--tinta);
+        background-image: url("../images/listras-chave.svg") mask mix(var(--tinta), rgb(255, 255, 255), 0.28);
+        border: 2.5px solid var(--sombra);
+        & > handle { background-color: var(--espuma); border: 3px solid var(--sombra); }
+    }
+}
+slider, rangeslider {
+    border: 2.5px solid var(--linha);
+    border-top-left-radius: 8px; border-top-right-radius: 6px; border-bottom-right-radius: 8px; border-bottom-left-radius: 5px;
+    & > fill { border: 2.5px solid var(--sombra); border-top-left-radius: 8px; border-top-right-radius: 6px; border-bottom-right-radius: 8px; border-bottom-left-radius: 5px; }
+    & > handle { border: 3px solid var(--sombra); background-color: var(--espuma); box-shadow: 2px 2px 0px 0px var(--sombra); &:hovered { border: 3px solid var(--sombra); background-color: var(--tinta); } &:pressed { border: 3px solid var(--sombra); background-color: var(--tinta); box-shadow: none; } }
+    &.horizontal { height: 16px; }
+    &.vertical { width: 16px; }
+}
+progressbar {
+    border: 2.5px solid var(--linha);
+    & > track { background-image: url("../images/listras-barra.svg") mask mix(var(--tinta), rgb(255, 255, 255), 0.28); }
+    &.horizontal { height: 20px; }
+    &.vertical { width: 20px; }
+}
+tabbutton, navigationtabbutton {
+    &:checked, &:highlighted { color: var(--abismo); icon-color: var(--abismo); background-color: var(--tinta); &[direction="top"], &[direction="bottom"] { border: none; } }
+}
+tooltip { border: 2.5px solid var(--sombra); box-shadow: 3px 3px 0px 0px modify-color(var(--sombra) set-alpha 0.8); }

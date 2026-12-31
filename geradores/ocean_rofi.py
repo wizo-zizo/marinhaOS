@@ -27,9 +27,9 @@ listview {{ lines: 7; columns: 2; fixed-height: true; fixed-columns: true; cycle
 miolo {{ orientation: vertical; children: [ listview ]; padding: 4px 14px 8px 18px; }}
 scrollbar {{ handle-width: 9px; handle-color: @linha; background-color: @abismo; border-radius: 6px; margin: 0 0 0 8px; }}
 element {{ orientation: horizontal; spacing: 12px; padding: 7px 12px; border: 2px; border-color: transparent; border-radius: 14px 7px 15px 6px; cursor: pointer; }}
-element selected {{ background-color: @molhado; border-color: @tinta; border-radius: 7px 15px 6px 14px; }}
+element selected {{ background-color: @tinta; background-image: url("{pasta}/listras.svg", none); text-color: @abismo; border-color: @abismo; border-radius: 7px 15px 6px 14px; }}
 element-icon {{ size: 34px; background-color: transparent; vertical-align: 0.5; cursor: inherit; }}
-element-text {{ vertical-align: 0.5; text-color: inherit; highlight: bold {a}; cursor: inherit; }}
+element-text {{ vertical-align: 0.5; text-color: inherit; highlight: bold underline; cursor: inherit; }}
 message {{ padding: 0 20px 10px 20px; }}
 textbox {{ text-color: @nevoa; }}
 textbox-dica {{ expand: false; padding: 8px 20px 12px 20px; text-color: @nevoa; font: "Nunito Bold 9"; str: "Setas para andar  ·  Enter para abrir  ·  Esc para fechar"; }}
@@ -45,6 +45,12 @@ def topo(p):
     marca = "".join(f'<path d="{respingo(x, yy, r, 9, s, 1.6)}"/>' for x, yy, r, s in ((716, 26, 13, 4), (96, 92, 11, 8), (430, 66, 9, 12)))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{LARG}" height="{alt}" viewBox="0 0 {LARG} {alt}"><path d="{d}" fill="{p["a"]}"/>'
             f'<g fill="{mix(p["a"], p["abismo"], .14)}">{marca}</g></svg>')
+
+
+def listras(p, w=820, h=230, passo=44):
+    """Bloco de tinta com faixas de barra de carregamento, atrás do item escolhido."""
+    d = "".join(f"M{x} {h}L{x + h} 0H{x + h + passo / 2}L{x + passo / 2} {h}Z" for x in range(-h - passo, w + passo, passo))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><path fill="{p["a"]}" d="M0 0H{w}V{h}H0Z"/><path fill="{mix(p["a"], "#ffffff", .22)}" d="{d}"/></svg>'
 
 
 def cartao(p):
@@ -69,6 +75,7 @@ def gerar():
         (pasta / "tema.rasi").write_text(rasi(p, pasta).replace("; ", ";\n  ").replace("{ ", "{\n  "))      # o Rofi só aceita um texto entre aspas por linha
         (pasta / "topo.svg").write_text(topo(p))
         (pasta / "cartao.svg").write_text(cartao(p))
+        (pasta / "listras.svg").write_text(listras(p))
     print("Lançador pronto")
 
 

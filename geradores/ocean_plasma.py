@@ -46,7 +46,13 @@ def forma(d, cor, op=1, extra=""):
     return f'<path class="ColorScheme-{cor}" fill="currentColor"{o} d="{d}"{extra}/>'
 
 
-def quadro(f, pre, raios, fundo, op=1, t=0, anel=TINTA, opa=1, topo=None, so_topo=False):
+def listras(w, h, passo=20, op=.22):
+    """Faixas inclinadas de barra de carregamento; a peça se repete sem emenda (largura múltipla do passo)."""
+    d = "".join(f"M{x} {h}L{x + h} 0H{x + h + passo / 2}L{x + passo / 2} {h}Z" for x in range(-2 * passo - h // passo * passo, w + passo, passo))
+    return f'<svg x="0" y="0" width="{w}" height="{h}" viewBox="0 0 {w} {h}">' + forma(d, CLARO, op) + "</svg>"
+
+
+def quadro(f, pre, raios, fundo, op=1, t=0, anel=TINTA, opa=1, topo=None, so_topo=False, listra=0):
     """Moldura em nove peças. raios: se, sd, id, ie. Interior e contorno não se sobrepõem.
 
     topo: (largura, gotas) faz a tinta do contorno pingar para dentro do quadro.
@@ -77,7 +83,7 @@ def quadro(f, pre, raios, fundo, op=1, t=0, anel=TINTA, opa=1, topo=None, so_top
     f.peca(pre + "bottom", 20, R, lado(f"translate(0 {R}) scale(1 -1)"))
     f.peca(pre + "left", R, 20, lado(f"matrix(0 1 1 0 0 0)"))
     f.peca(pre + "right", R, 20, lado(f"matrix(0 1 -1 0 {R} 0)"))
-    f.peca(pre + "center", 20, 20, forma("M0 0H20V20H0Z", fundo, op) if fundo else "")
+    f.peca(pre + "center", 20, 20, (forma("M0 0H20V20H0Z", fundo, op) if fundo else "") + (listras(20, 20, 20, listra) if listra else ""))
 
 
 PINGOS_PAINEL = (560, [(30, 5, 5), (47, 3.4, 8), (133, 4, 3), (210, 5.5, 7), (227, 3.4, 4), (318, 3, 3),
@@ -134,8 +140,8 @@ def item():
     r = (13, 7, 12, 6)
     quadro(f, "normal", r, None)
     quadro(f, "hover", r, TINTA, .16, 2, TINTA, .45)
-    quadro(f, "selected", r, TINTA, .24, 2, TINTA, .8)
-    quadro(f, "selected+hover", r, TINTA, .3, 2)
+    quadro(f, "selected", r, TINTA, .3, 2.5, TINTA, 1, listra=.1)
+    quadro(f, "selected+hover", r, TINTA, .38, 2.5, listra=.12)
     for pre in ("normal", "hover", "selected", "selected+hover"):
         f.margens(pre + "-", 6, 6, 6, 6)
     return f
@@ -144,11 +150,12 @@ def item():
 def tarefas():
     """Botões do gerenciador de tarefas: a janela ativa fica numa poça de tinta."""
     f = Folha()
+    f.dica("hint-tile-center")
     r = (12, 7, 11, 6)
-    for pre, op, t, opa in (("normal", .1, 0, 1), ("minimized", .04, 0, 1), ("hover", .22, 0, 1), ("focus", .2, 2.5, .85)):
-        quadro(f, pre, r, TINTA if pre != "minimized" else CLARO, op, t, TINTA, opa)
+    for pre, op, t, opa in (("normal", .1, 0, 1), ("minimized", .04, 0, 1), ("hover", .22, 0, 1), ("focus", .34, 2.5, 1)):
+        quadro(f, pre, r, TINTA if pre != "minimized" else CLARO, op, t, TINTA, opa, listra=.13 if pre == "focus" else 0)
     quadro(f, "attention", r, AVISO, .55, 2.5, AVISO)
-    quadro(f, "progress", r, OK, .45)
+    quadro(f, "progress", r, OK, .55, listra=.2)
     for pre in ("normal", "minimized", "hover", "focus", "attention", "progress"):
         f.margens(pre + "-", 4, 5, 4, 5)
     for lado, g in (("bottom", 0), ("top", 180), ("left", 90), ("right", 270)):
@@ -176,7 +183,7 @@ def medidor():
     f.dica("hint-tile-center")
     f.dica("hint-bar-size", 10, 10)
     quadro(f, "bar-inactive", (5, 4, 5, 3), CLARO, .18)
-    quadro(f, "bar-active", (5, 4, 5, 3), TINTA)
+    quadro(f, "bar-active", (5, 4, 5, 3), TINTA, listra=.26)
     return f
 
 
@@ -185,7 +192,7 @@ def deslizante():
     f.dica("hint-tile-center")
     f.dica("hint-handle-size", 22, 22)
     quadro(f, "groove", (4, 3, 4, 3), CLARO, .2)
-    quadro(f, "groove-highlight", (4, 3, 4, 3), TINTA)
+    quadro(f, "groove-highlight", (4, 3, 4, 3), TINTA, listra=.26)
     for o in ("horizontal", "vertical"):
         f.peca(f"{o}-slider-handle", 22, 22, forma(bolha(11, 11, 11, 4), ABISMO) + forma(bolha(11, 11, 8.4, 4), TINTA))
         f.peca(f"{o}-slider-hover", 22, 22, forma(bolha(11, 11, 8.4, 4), CLARO, .45))
@@ -198,8 +205,8 @@ def chave():
     f = Folha()
     f.dica("hint-stretch-borders")
     f.dica("hint-bar-size", 42, 20)
-    quadro(f, "inactive", (10, 9, 10, 8), ABISMO, 1, 2.5, CLARO, .5)
-    quadro(f, "active", (10, 9, 10, 8), TINTA)
+    quadro(f, "inactive", (8, 6, 9, 5), ABISMO, 1, 2.5, CLARO, .5)
+    quadro(f, "active", (8, 6, 9, 5), TINTA, listra=.26)
     f.peca("handle", 20, 20, forma(bolha(10, 10, 10, 6), ABISMO) + forma(bolha(10, 10, 7, 6), CLARO))
     f.peca("handle-hover", 20, 20, forma(bolha(10, 10, 10, 6), ABISMO) + forma(bolha(10, 10, 7.6, 6), CLARO))
     f.peca("handle-pressed", 20, 20, forma(bolha(10, 10, 10, 6), ABISMO) + forma(bolha(10, 10, 6, 6), CLARO))
@@ -271,8 +278,7 @@ function segunda(a) {{
 
 
 def gerar():
-    for w in ("tinta", "relogio", "paleta"):
-        ui = DATA / f"plasma/plasmoids/org.oceanedition.{w}/contents/ui"
+    for ui in (DATA / "plasma/plasmoids").glob("org.oceanedition.*/contents/ui"):
         if ui.is_dir():
             (ui / "Paletas.js").write_text(paletas_js())
     raiz = DATA / "plasma/desktoptheme/OceanEdition"

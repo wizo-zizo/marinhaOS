@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.oceanedition.som",
+        "Name": "Som",
+        "Description": "Saídas, entradas e volume de cada programa.",
+        "Icon": "audio-volume-high",
+        "Category": "Multimedia",
+        "License": "MIT",
+        "Version": "0.4",
+        "EnabledByDefault": false,
+        "Authors": [
+            {
+                "Name": "Ocean Edition"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "Hardware"
+}

@@ -22,10 +22,15 @@ panels().forEach(function (p) {
         // até o Plasma 6.7 a bandeja era um contêiner à parte; no 6.8 a configuração fica nela mesma
         var id = t.readConfig("SystrayContainmentId", -1), c = id > 0 ? desktopById(id) || t : t;
         c.currentConfigGroup = ["General"];
-        var tira = "org.kde.plasma.notifications", poe = "org.oceanedition.tinta";
-        if (!LIGAR) { var x = tira; tira = poe; poe = x; }
-        c.writeConfig("extraItems", trocar(lerLista(c, "extraItems"), tira, poe));
-        c.writeConfig("shownItems", trocar(lerLista(c, "shownItems"), tira, LIGAR ? poe : ""));
+        // cada par: widget do KDE que sai, o nosso que entra
+        [["org.kde.plasma.notifications", "org.oceanedition.tinta"], ["org.kde.plasma.volume", "org.oceanedition.som"],
+         ["org.kde.plasma.networkmanagement", "org.oceanedition.rede"]].forEach(function (par) {
+            var tira = LIGAR ? par[0] : par[1], poe = LIGAR ? par[1] : par[0];
+            c.writeConfig("extraItems", trocar(lerLista(c, "extraItems"), tira, poe));
+            c.writeConfig("shownItems", trocar(lerLista(c, "shownItems"), tira, LIGAR ? poe : ""));
+        });
+        // a previsão do tempo mora no calendário
+        if (LIGAR) ["extraItems", "shownItems"].forEach(function (k) { c.writeConfig(k, trocar(lerLista(c, k), "org.kde.plasma.weather", "")); });
         // o ícone de temas fica sempre à vista
         var paleta = "org.oceanedition.paleta";
         ["extraItems", "shownItems"].forEach(function (k) { c.writeConfig(k, trocar(lerLista(c, k), paleta, LIGAR ? paleta : "")); });

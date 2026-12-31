@@ -83,7 +83,7 @@ if [ $remover = 1 ]; then
     rm -rf "$dados/color-schemes/OceanEdition$p.colors" "$dados/plasma/look-and-feel/org.oceanedition.${p,,}" "$dados/aurorae/themes/OceanEdition$p" \
            "$conf/Kvantum/OceanEdition$p" "$dados/icons/OceanEdition$p" "$dados/wallpapers/OceanEdition$p" "$dados/applications/ocean-${p,,}.desktop"
   done
-  rm -rf "$dados/plasma/desktoptheme/OceanEdition" "$dados/plasma/plasmoids/org.oceanedition.tinta" "$dados/plasma/plasmoids/org.oceanedition.relogio" \
+  rm -rf "$dados/plasma/desktoptheme/OceanEdition" "$dados/plasma/plasmoids/org.oceanedition."{tinta,relogio,som,rede,arquivos,grizz,roupa} \
          "$dados/kwin/effects/ocean-splat" "$dados/union/styles/ocean-edition" "$dados/konsole/OceanEdition.colorscheme" "$dados/konsole/OceanEdition.profile" \
          "$dados/fonts/ocean-edition" "$dados/ocean-edition" "$conf/ocean-edition" "$bin/ocean-tema" "$estado"
   tem fc-cache && fc-cache "$dados/fonts" >/dev/null 2>&1 || true
@@ -99,7 +99,10 @@ tem matugen || diz "Opcional, para as tintas seguirem seu papel de parede: sudo 
 troca() { rm -rf "$2"; mkdir -p "$(dirname "$2")"; cp -r "$1" "$2"; }
 mkdir -p "$bin" "$estado" "$dados/applications" "$dados/konsole"
 troca "$aqui/fontes" "$dados/fonts/ocean-edition"; tem fc-cache && fc-cache "$dados/fonts" >/dev/null 2>&1 || true
-for w in tinta relogio paleta; do troca "$aqui/widgets/org.oceanedition.$w" "$dados/plasma/plasmoids/org.oceanedition.$w"; done
+for w in "$aqui"/widgets/org.oceanedition.*; do
+  w="$(basename "$w")"; troca "$aqui/widgets/$w" "$dados/plasma/plasmoids/$w"
+  cp -n "$aqui"/widgets/comum/* "$dados/plasma/plasmoids/$w/contents/ui/" 2>/dev/null || true      # peças que todos usam
+done
 troca "$aqui/estilo/ocean-edition" "$dados/union/styles/ocean-edition"
 rm -rf "$conf"/Kvantum/OceanEdition{Recife,Abissal,Porto}      # a versão antiga usava o Kvantum
 if grep -qs '^theme=OceanEdition' "$conf/Kvantum/kvantum.kvconfig"; then sed -i '/^theme=OceanEdition/d' "$conf/Kvantum/kvantum.kvconfig"; fi
