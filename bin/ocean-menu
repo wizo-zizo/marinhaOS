@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Lançador do Ocean Edition, em cima do Rofi.
+
+  ocean-menu            todos os programas
+  ocean-menu temas      troca o tema do computador
+  ocean-menu fundos     troca o papel de parede (pasta Imagens/Wallpapers)
+"""
+import configparser
+import json
+import os
+import signal
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
+ESTADO = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "ocean-edition"
+TEMA = str(HOME / ".local/bin/ocean-tema")
+PID = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "ocean-menu.pid"
+USO = ESTADO / "uso.json"
+TEMAS = {"recife": ("Recife neon", "ciano e coral, águas claras"), "abissal": ("Abissal", "violeta e verde, bem escuro"),
+         "porto": ("Porto pirata", "âmbar e ferrugem, bom para a noite"), "cidade": ("Maré urbana", "limão e índigo, briga de tinta")}
+IMAGENS = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".jxl", ".bmp"}
+ABAS = ("programas", "temas", "fundos")
+
+
+def atual():
+    try:
+        return (ESTADO / "paleta").read_text().strip()
+    except OSError:
+        return "recife"
+
+
+def esc(t):
+    return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def rofi(aba, itens, extra="", args=()):
+    """itens: (texto, ícone, palavras a mais). Devolve (índice ou None, aba pedida ou None)."""
+    linhas = []
+    for texto, icone, meta in itens:
+        campos = [x for x in (("icon", icone), ("meta", meta.replace("\n", " "))) if x[1]]
+        linhas.append(texto + "\0" + "\x1f".join(f"{k}\x1f{v}" for k, v in campos))
+    ligada = f"button-{aba} {{ background-color: @abismo; text-color: @tinta; }} "
+    pal = atual()
+    cmd = ["rofi", "-dmenu", "-i", "-markup-rows", "-format", "i", "-no-custom", "-show-icons", "-p", "", "-matching", "normal", "-sort", "-sorting-method", "fzf", "-pid", str(PID),
+           "-icon-theme", f"OceanEdition{pal.capitalize()}", "-theme", str(DATA / f"ocean-edition/rofi/{pal}/tema.rasi"), "-theme-str", (ligada + extra).replace("; ", ";\n"),
+           "-hover-select", "-me-select-entry", "", "-me-accept-entry", "MousePrimary", "-click-to-exit",
+           "-kb-custom-1", "Alt+1", "-kb-custom-2", "Alt+2", "-kb-custom-3", "Alt+3", *args]
+    r = subprocess.run(cmd, input="\n".join(linhas), text=True, capture_output=True)
+    if 10 <= r.returncode <= 12:
+        return None, ABAS[r.returncode - 10]
+    if r.returncode not in (0, 1):
+        print(r.stderr, file=sys.stderr)
+    saida = r.stdout.strip()
+    return (int(saida) if r.returncode == 0 and saida.lstrip("-").isdigit() and int(saida) >= 0 else None), None
+
+
+# ------------------------------------------------------------------ programas
+def programas():
+    pastas = [DATA, HOME / ".local/share/flatpak/exports/share"] + [Path(x) for x in (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":") if x] + [Path("/var/lib/flatpak/exports/share")]
+    idiomas = [x for x in (os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "pt_BR").split(".")[:1] if x]
+    idiomas += [idiomas[0].split("_")[0]] if idiomas else []
+    mesa = set((os.environ.get("XDG_CURRENT_DESKTOP") or "KDE").split(":"))
+    achados = {}
+    for base in dict.fromkeys(pastas):
+        raiz = base / "applications"
+        for arq in sorted(raiz.rglob("*.desktop")) if raiz.is_dir() else ():
+            ident = str(arq.relative_to(raiz)).replace("/", "-")
+            if ident in achados:
+                continue
+            c = configparser.RawConfigParser(strict=False, delimiters=("=",), comment_prefixes=("#",))
+            c.optionxform = str
+            try:
+                c.read(arq, encoding="utf-8")
+                d = c["Desktop Entry"]
+            except (configparser.Error, KeyError, UnicodeDecodeError, OSError):
+                continue
+            achados[ident] = None
+            so, nao = set(filter(None, d.get("OnlyShowIn", "").split(";"))), set(filter(None, d.get("NotShowIn", "").split(";")))
+            if d.get("Type") != "Application" or "true" in (d.get("NoDisplay", "").lower(), d.get("Hidden", "").lower()) or (so and not so & mesa) or nao & mesa:
+                continue
+            if ident == "ocean-menu.desktop":
+                continue
+            ler = lambda k: next((d[f"{k}[{i}]"] for i in idiomas if f"{k}[{i}]" in d), d.get(k, ""))
+            achados[ident] = (ler("Name") or ident, ler("GenericName"), d.get("Icon", ""), " ".join((ler("Keywords").replace(";", " "), ler("Comment"), d.get("Name", ""), d.get("Exec", "").split(" ")[0].split("/")[-1])))
+    return {k: v for k, v in achados.items() if v}
+
+
+def abrir(ident):
+    novo = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    for cmd in (["kstart", "--application", ident.removesuffix(".desktop")], ["gtk-launch", ident]):
+        try:
+            subprocess.Popen(cmd, **novo)
+            return
+        except FileNotFoundError:
+            continue
+
+
+def aba_programas():
+    apps = programas()
+    try:
+        uso = json.loads(USO.read_text())
+    except (OSError, ValueError):
+        uso = {}
+    ordem = sorted(apps, key=lambda k: (-uso.get(k, 0), apps[k][0].casefold()))
+    itens = []
+    for k in ordem:
+        nome, gen, icone, meta = apps[k]
+        itens.append((esc(nome) + (f'  <span size="small" alpha="60%">{esc(gen)}</span>' if gen and gen.casefold() != nome.casefold() else ""), (icone or "") + ("" if icone.startswith("/") else ",application-x-executable"), meta))
+    i, aba = rofi("programas", itens)
+    if i is not None:
+        uso[ordem[i]] = uso.get(ordem[i], 0) + 1
+        ESTADO.mkdir(parents=True, exist_ok=True)
+        USO.write_text(json.dumps(uso))
+        abrir(ordem[i])
+    return aba
+
+
+# ------------------------------------------------------------------ temas e papel de parede
+def trocar(*args):
+    """Roda a troca em segundo plano e avisa quando termina."""
+    subprocess.Popen(["bash", "-c", 'if "$0" "$@" >/dev/null 2>&1; then notify-send -a "Ocean Edition" -i ocean-paleta "Tinta fresca" "O computador já está de cara nova."; '
+                      'else notify-send -a "Ocean Edition" -i dialog-error "Não deu para trocar" "Tente outra imagem ou outro tema."; fi', TEMA, *args],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def grade(colunas, linhas, largura):
+    """Cartões com imagem 16:9. O Rofi reserva um quadrado por imagem; a folga negativa devolve a sobra."""
+    sobra = (largura - largura * 9 // 16) // 2
+    alto = linhas * (largura - 2 * sobra + 58) + (linhas - 1) * 10
+    return (f"window {{ height: {alto + 216}px; }} listview {{ columns: {colunas}; lines: {linhas}; spacing: 10px; }} element {{ orientation: vertical; padding: 10px; spacing: 8px; }} "
+            f"element-icon {{ size: {largura}px; padding: -{sobra}px 0px; horizontal-align: 0.5; }} element-text {{ horizontal-align: 0.5; }} ")
+
+
+def aba_temas():
+    ja = atual()
+    itens = [(f'<span font="Titan One 13">{n}</span>{"  ✓" if k == ja else ""}', str(DATA / f"ocean-edition/rofi/{k}/cartao.svg"), d) for k, (n, d) in TEMAS.items()]
+    i, aba = rofi("temas", itens, grade(2, 2, 330), ("-selected-row", str(list(TEMAS).index(ja) if ja in TEMAS else 0)))
+    if i is not None:
+        trocar(list(TEMAS)[i])
+    return aba
+
+
+def pasta_fundos():
+    try:
+        base = Path(subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True).stdout.strip() or HOME / "Pictures")
+    except FileNotFoundError:
+        base = HOME / "Pictures"
+    if base == HOME:
+        base = HOME / "Pictures"
+    pasta = base / "Wallpapers"
+    pasta.mkdir(parents=True, exist_ok=True)
+    return pasta
+
+
+def aba_fundos():
+    pasta, ja = pasta_fundos(), atual()
+    fotos = sorted((x for x in pasta.rglob("*") if x.suffix.lower() in IMAGENS and x.is_file()), key=lambda x: x.name.casefold())
+    try:
+        usada = (ESTADO / f"foto-{ja}").read_text().strip()
+    except OSError:
+        usada = ""
+    padrao = next((DATA / f"wallpapers/OceanEdition{ja.capitalize()}/contents/images").glob("*.*"), "")
+    itens = [("Fundo do tema" + ("" if usada else "  ✓"), str(padrao), "padrão original"), ("Pôr mais imagens…", "folder-pictures", "abrir pasta adicionar")]
+    itens += [(esc(x.stem.replace("_", " ").replace("-", " ")) + ("  ✓" if str(x.resolve()) == usada else ""), str(x), "") for x in fotos]
+    sel = next((i + 2 for i, x in enumerate(fotos) if str(x.resolve()) == usada), 0)
+    i, aba = rofi("fundos", itens, grade(3, 3, 212) + 'textbox-dica { str: "As cores do tema se ajustam de leve à imagem escolhida"; }', ("-selected-row", str(sel)))
+    if i == 0:
+        trocar("fundo", "--padrao")
+    elif i == 1:
+        subprocess.Popen(["xdg-open", str(pasta)], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif i is not None:
+        trocar("fundo", str(fotos[i - 2]))
+    return aba
+
+
+def main():
+    aba = (sys.argv[1:] or ["programas"])[0]
+    if aba not in ABAS:
+        sys.exit(__doc__)
+    try:        # o mesmo atalho abre e fecha
+        os.kill(int(PID.read_text()), signal.SIGTERM)
+        return
+    except (OSError, ValueError):
+        pass
+    while aba:
+        aba = {"programas": aba_programas, "temas": aba_temas, "fundos": aba_fundos}[aba]()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except FileNotFoundError as e:
+        sys.exit(f"Falta um programa: {e.filename}. Instale com: sudo pacman -S rofi")

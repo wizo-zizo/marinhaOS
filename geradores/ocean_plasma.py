@@ -254,9 +254,11 @@ def opcao():
 def paletas_js():
     """As duas tintas de cada paleta, para os widgets."""
     pares = ", ".join(f'["{p["a"]}", "{p["b"]}"]' for p in map(paleta, PALETAS))
+    lista = ", ".join(json.dumps({"chave": k.lower(), "nome": PALETAS[k][0], **{x: paleta(k)[x] for x in ("a", "b", "fundo", "espuma")}}, ensure_ascii=False) for k in PALETAS)
     return (f"""// Gerado por ocean_plasma.py: [tinta A, tinta B] de cada paleta.
 .pragma library
 var pares = [{pares}];
+var lista = [{lista}];
 function segunda(a) {{
     var melhor = pares[0][1], menor = 9;
     pares.forEach(function (p) {{
@@ -269,7 +271,7 @@ function segunda(a) {{
 
 
 def gerar():
-    for w in ("tinta", "relogio"):
+    for w in ("tinta", "relogio", "paleta"):
         ui = DATA / f"plasma/plasmoids/org.oceanedition.{w}/contents/ui"
         if ui.is_dir():
             (ui / "Paletas.js").write_text(paletas_js())

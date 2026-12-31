@@ -3,7 +3,7 @@
 #
 #   ./install.sh                     instala os arquivos, sem mudar nada na tela
 #   ./install.sh --aplicar           instala e liga o tema (paleta Recife neon)
-#   ./install.sh --aplicar abissal   o mesmo, já na paleta Abissal (ou porto)
+#   ./install.sh --aplicar abissal   o mesmo, já na paleta Abissal (ou porto, ou cidade)
 #   ./install.sh --atualizar         baixa as novidades do repositório e reaplica, sem trocar sua paleta nem seu fundo
 #   ./install.sh --desinstalar       remove tudo e devolve o visual anterior
 set -euo pipefail
@@ -12,7 +12,7 @@ dados="${XDG_DATA_HOME:-$HOME/.local/share}"; conf="${XDG_CONFIG_HOME:-$HOME/.co
 estado="${XDG_STATE_HOME:-$HOME/.local/state}/ocean-edition"
 aplicar=0 remover=0 atualizar=0 paleta="$(cat "$estado/paleta" 2>/dev/null || echo recife)"
 for a in "$@"; do case "$a" in
-  --aplicar) aplicar=1;; --desinstalar) remover=1;; --atualizar) atualizar=1;; recife|abissal|porto) paleta="$a";;
+  --aplicar) aplicar=1;; --desinstalar) remover=1;; --atualizar) atualizar=1;; recife|abissal|porto|cidade) paleta="$a";;
   -h|--help|--ajuda) sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0;;
   *) echo "Opção desconhecida: $a (veja --ajuda)" >&2; exit 2;; esac; done
 [ "$(id -u)" -ne 0 ] || { echo "Rode sem sudo." >&2; exit 1; }
@@ -23,6 +23,11 @@ gravar() { if [ -n "$4" ]; then kwriteconfig6 --file "$1" --group "$2" --key "$3
 # o que é guardado antes de aplicar e devolvido ao desinstalar: arquivo|grupo|chave
 CHAVES="kdeglobals|WM|activeFont
 kdeglobals|General|font
+kdeglobals|General|menuFont
+kdeglobals|General|toolBarFont
+kdeglobals|General|smallestReadableFont
+kdeglobals|KDE|widgetStyle
+kdeglobals|KDE|unionStyle
 kdeglobals|General|AccentColor
 kdeglobals|General|LastUsedCustomAccentColor
 kwinrc|org.kde.kdecoration2|BorderSize
@@ -67,15 +72,18 @@ if [ $remover = 1 ]; then
   if [ -f "$estado/antes" ]; then
     while IFS='|' read -r f g k v; do gravar "$f" "$g" "$k" "$v"; done < "$estado/antes"
     tem plasma-apply-lookandfeel && plasma-apply-lookandfeel -a "$(cat "$estado/tema-antes")" >/dev/null 2>&1 || true
-    [ -f "$estado/kvantum-antes" ] && cp "$estado/kvantum-antes" "$conf/Kvantum/kvantum.kvconfig"
     [ -s "$estado/fundo-antes" ] && tem plasma-apply-wallpaperimage && plasma-apply-wallpaperimage "$(cat "$estado/fundo-antes")" >/dev/null 2>&1 || true
   fi
-  for p in Recife Abissal Porto; do
+  [ -f "$dados/ocean-edition/geradores/ocean_atalhos.py" ] && python3 -B "$dados/ocean-edition/geradores/ocean_atalhos.py" --desfazer || true
+  if [ -f "$estado/icone-mesa" ]; then mesa="$(cat "$estado/icone-mesa")"; rm -f "$mesa/Trocar tema.desktop" "$mesa/Trocar papel de parede.desktop"; fi
+  rm -f "$dados/applications/ocean-"{menu,temas,fundos}.desktop "$bin/ocean-menu"; rm -rf "$dados/plasma/plasmoids/org.oceanedition.paleta"
+  [ -f "$dados/ocean-edition/geradores/ocean_externos.py" ] && python3 -B "$dados/ocean-edition/geradores/ocean_externos.py" --desligar || true
+  for p in Recife Abissal Porto Cidade; do
     rm -rf "$dados/color-schemes/OceanEdition$p.colors" "$dados/plasma/look-and-feel/org.oceanedition.${p,,}" "$dados/aurorae/themes/OceanEdition$p" \
            "$conf/Kvantum/OceanEdition$p" "$dados/icons/OceanEdition$p" "$dados/wallpapers/OceanEdition$p" "$dados/applications/ocean-${p,,}.desktop"
   done
   rm -rf "$dados/plasma/desktoptheme/OceanEdition" "$dados/plasma/plasmoids/org.oceanedition.tinta" "$dados/plasma/plasmoids/org.oceanedition.relogio" \
-         "$dados/kwin/effects/ocean-splat" "$dados/konsole/OceanEdition.colorscheme" "$dados/konsole/OceanEdition.profile" \
+         "$dados/kwin/effects/ocean-splat" "$dados/union/styles/ocean-edition" "$dados/konsole/OceanEdition.colorscheme" "$dados/konsole/OceanEdition.profile" \
          "$dados/fonts/ocean-edition" "$dados/ocean-edition" "$conf/ocean-edition" "$bin/ocean-tema" "$estado"
   tem fc-cache && fc-cache "$dados/fonts" >/dev/null 2>&1 || true
   reiniciar_painel
@@ -83,41 +91,60 @@ if [ $remover = 1 ]; then
 fi
 
 echo "Ocean Edition"
-falta=(); tem kvantummanager || falta+=(kvantum); tem python3 || falta+=(python); tem kwriteconfig6 || falta+=(kconfig)
+falta=(); tem rofi || falta+=(rofi); [ -d /usr/share/union/styles/breeze ] || falta+=(union); tem python3 || falta+=(python); tem kwriteconfig6 || falta+=(kconfig)
 [ ${#falta[@]} = 0 ] || { echo "Falta instalar antes: sudo pacman -S --needed ${falta[*]}" >&2; exit 1; }
 tem matugen || diz "Opcional, para as tintas seguirem seu papel de parede: sudo pacman -S matugen"
 
 troca() { rm -rf "$2"; mkdir -p "$(dirname "$2")"; cp -r "$1" "$2"; }
 mkdir -p "$bin" "$estado" "$dados/applications" "$dados/konsole"
 troca "$aqui/fontes" "$dados/fonts/ocean-edition"; tem fc-cache && fc-cache "$dados/fonts" >/dev/null 2>&1 || true
-for w in tinta relogio; do troca "$aqui/widgets/org.oceanedition.$w" "$dados/plasma/plasmoids/org.oceanedition.$w"; done
+for w in tinta relogio paleta; do troca "$aqui/widgets/org.oceanedition.$w" "$dados/plasma/plasmoids/org.oceanedition.$w"; done
+troca "$aqui/estilo/ocean-edition" "$dados/union/styles/ocean-edition"
+rm -rf "$conf"/Kvantum/OceanEdition{Recife,Abissal,Porto}      # a versão antiga usava o Kvantum
 troca "$aqui/efeitos/ocean-splat" "$dados/kwin/effects/ocean-splat"
-for p in Recife Abissal Porto; do troca "$aqui/fundos/OceanEdition$p" "$dados/wallpapers/OceanEdition$p"; done
+for p in Recife Abissal Porto Cidade; do troca "$aqui/fundos/OceanEdition$p" "$dados/wallpapers/OceanEdition$p"; done
 troca "$aqui/geradores" "$dados/ocean-edition/geradores"; rm -rf "$dados/ocean-edition/geradores/__pycache__"
-cp "$aqui/bin/ocean-widgets.js" "$dados/ocean-edition/"; install -m755 "$aqui/bin/ocean-tema" "$bin/ocean-tema"
+cp "$aqui/bin/ocean-widgets.js" "$dados/ocean-edition/"; install -m755 "$aqui/bin/ocean-tema" "$aqui/bin/ocean-menu" "$bin/"
+# até a versão 0.2 havia uma foto só para todos os temas; agora cada tema guarda a sua
+if [ -f "$estado/foto" ]; then
+  foto="$(cat "$estado/foto")"; mv "$estado/foto" "$estado/foto-$paleta"
+  python3 -B "$dados/ocean-edition/geradores/ocean_mare.py" --desligar
+  if tem matugen && [ -f "$foto" ]; then python3 -B "$dados/ocean-edition/geradores/ocean_mare.py" "$foto" "$paleta" >/dev/null || true; fi
+fi
 python3 "$dados/ocean-edition/geradores/gerar.py" | sed 's/^/  /'
-nome() { case $1 in recife) echo "Recife neon";; abissal) echo "Abissal";; porto) echo "Porto pirata";; esac; }
-for p in recife abissal porto; do
-  printf '[Desktop Entry]\nType=Application\nName=Ocean Edition - %s\nComment=Mudar as cores do computador\nExec="%s" %s\nIcon=ocean-edition\nCategories=Settings;\n' "$(nome $p)" "$bin/ocean-tema" $p > "$dados/applications/ocean-$p.desktop"
+nome() { case $1 in recife) echo "Recife neon";; abissal) echo "Abissal";; porto) echo "Porto pirata";; cidade) echo "Maré urbana";; esac; }
+for p in recife abissal porto cidade; do
+  printf '[Desktop Entry]\nType=Application\nName=Ocean Edition - %s\nComment=Mudar as cores do computador\nExec="%s" %s\nIcon=ocean-paleta\nKeywords=tema;cor;tinta;\nCategories=Settings;\n' "$(nome $p)" "$bin/ocean-tema" $p > "$dados/applications/ocean-$p.desktop"
 done
+atalho() { printf '[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec="%s" %s\nIcon=%s\nKeywords=%s\nCategories=Settings;\n' "$2" "$3" "$bin/ocean-menu" "$4" "$5" "$6" > "$1"; }
+atalho "$dados/applications/ocean-menu.desktop" "Lançador" "Abrir programas, temas e papéis de parede" programas ocean-lancador "abrir;buscar;"
+atalho "$dados/applications/ocean-temas.desktop" "Trocar tema" "Mudar as cores do computador inteiro" temas ocean-paleta "tema;cor;tinta;aparência;"
+atalho "$dados/applications/ocean-fundos.desktop" "Trocar papel de parede" "Escolher uma imagem para a área de trabalho" fundos ocean-fundo "wallpaper;fundo;imagem;aparência;"
 printf '[Appearance]\nColorScheme=OceanEdition\n\n[General]\nName=Ocean Edition\nParent=FALLBACK/\n' > "$dados/konsole/OceanEdition.profile"
 echo "$aqui" > "$estado/repositorio"
 git -C "$aqui" rev-parse HEAD > "$estado/versao" 2>/dev/null || rm -f "$estado/versao"
-diz "Arquivos instalados. Trocar de paleta: ocean-tema recife | abissal | porto"
+diz "Arquivos instalados. Trocar de paleta: ocean-tema recife | abissal | porto | cidade"
 
 if [ $aplicar = 1 ]; then
   if [ ! -f "$estado/antes" ]; then
     while IFS='|' read -r f g k; do printf '%s|%s|%s|%s\n' "$f" "$g" "$k" "$(ler "$f" "$g" "$k")"; done <<< "$CHAVES" > "$estado/antes"
     ler kdeglobals KDE LookAndFeelPackage org.kde.breezedark.desktop > "$estado/tema-antes"
-    [ -f "$conf/Kvantum/kvantum.kvconfig" ] && cp "$conf/Kvantum/kvantum.kvconfig" "$estado/kvantum-antes"
     sed -n 's/^Image=\(file:\/\/\)\{0,1\}//p' "$conf/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null | head -1 > "$estado/fundo-antes" || true
   fi
   gravar kdeglobals WM activeFont "Titan One,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
-  gravar kdeglobals General font "Nunito,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1"
+  for f in font menuFont toolBarFont; do gravar kdeglobals General $f "Nunito,10,-1,5,700,0,0,0,0,0,0,0,0,0,0,1"; done
+  gravar kdeglobals General smallestReadableFont "Nunito,8,-1,5,700,0,0,0,0,0,0,0,0,0,0,1"
   gravar konsolerc "Desktop Entry" DefaultProfile OceanEdition.profile
   for k in scale fade glide; do gravar kwinrc Plugins ${k}Enabled false; done
   gravar kwinrc Plugins ocean-splatEnabled true
   "$bin/ocean-tema" "$paleta"
+  python3 -B "$dados/ocean-edition/geradores/ocean_atalhos.py" || true
+  mesa="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
+  # só na primeira vez: se a pessoa apagar o ícone, ele não volta sozinho
+  if [ -d "$mesa" ] && [ "$mesa" != "$HOME" ] && [ ! -f "$estado/icone-mesa" ]; then
+    install -m755 "$dados/applications/ocean-temas.desktop" "$mesa/Trocar tema.desktop"; install -m755 "$dados/applications/ocean-fundos.desktop" "$mesa/Trocar papel de parede.desktop"
+    echo "$mesa" > "$estado/icone-mesa"
+  fi
   if no_plasma true "$dados/ocean-edition/ocean-widgets.js" >/dev/null 2>&1; then sleep 1; reiniciar_painel; diz "Relógio e notificações trocados no painel."
   else diz "Não achei o Plasma aberto. Entre na sessão e rode de novo: ./install.sh --aplicar"; fi
   diz "Tema ligado. Programas já abertos mudam quando forem reabertos."

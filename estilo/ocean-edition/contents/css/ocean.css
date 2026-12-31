@@ -1,0 +1,374 @@
+/*
+ * Ocean Edition. Regras do design system:
+ * nenhum canto igual ao outro, contorno grosso, sombra dura sem borrão,
+ * a tinta entra no mouse e no que está ativo.
+ */
+:root {
+    --tinta: custom-color("kcolorscheme", "active", "selection", "background", "normal");
+    --abismo: custom-color("kcolorscheme", "active", "view", "background", "normal");
+    --fundo: custom-color("kcolorscheme", "active", "window", "background", "normal");
+    --espuma: custom-color("kcolorscheme", "active", "window", "foreground", "text");
+    --nevoa: custom-color("kcolorscheme", "active", "window", "foreground", "inactive");
+    --meio: custom-color("kcolorscheme", "active", "button", "background", "normal");
+    --linha: mix(var(--meio), var(--espuma), 0.2);
+    --molhado: mix(var(--fundo), var(--tinta), 0.27);
+    --fundo-raso: mix(var(--fundo), var(--meio), 0.55);
+    --sombra: mix(var(--abismo), rgb(0, 0, 0), 0.45);
+    --apagado: mix(var(--fundo), var(--nevoa), 0.55);
+
+    --corner-radius: 9px;
+    --focus-outline-alpha: 0.55;
+    --window-border-color: var(--linha);
+    --view-border-color: var(--linha);
+    --header-border-color: var(--linha);
+    --highlight-hover-color: var(--fundo-raso);
+    --text-field-width: 200px;
+}
+
+/* ---------- botões ---------- */
+button, roundbutton, delaybutton, combobox, toolbutton.raised {
+    height: 36px;
+    padding: 6px 16px;
+    font-weight: 800;
+    color: var(--espuma);
+    background-color: var(--meio);
+    border: 2px solid var(--linha);
+    border-top-left-radius: 14px; border-top-right-radius: 8px; border-bottom-right-radius: 15px; border-bottom-left-radius: 7px;
+    box-shadow: 0px 3px 0px 0px var(--sombra);
+    &:hovered {
+        color: var(--abismo);
+        icon-color: var(--abismo);
+        background-color: var(--tinta);
+        border: 2px solid var(--tinta);
+        border-top-left-radius: 8px; border-top-right-radius: 15px; border-bottom-right-radius: 7px; border-bottom-left-radius: 14px;
+    }
+    &:visual-focus {
+        border: 2px solid var(--espuma);
+        outline: 2px solid var(--focus-color);
+    }
+    &:checked {
+        color: var(--abismo);
+        icon-color: var(--abismo);
+        background-color: var(--tinta);
+        border: 2px solid var(--tinta);
+    }
+    &:pressed {
+        color: var(--abismo);
+        icon-color: var(--abismo);
+        background-color: mix(var(--tinta), var(--espuma), 0.45);
+        border: 2px solid var(--espuma);
+        box-shadow: none;
+    }
+    &:disabled {
+        color: var(--apagado);
+        icon-color: var(--apagado);
+        background-color: var(--fundo-raso);
+        border: 2px solid var(--fundo-raso);
+        box-shadow: none;
+    }
+}
+button { width: 84px; }
+
+toolbutton, button.flat, combobox.flat, roundbutton.flat {
+    height: 34px;
+    border: none;
+    background: none;
+    box-shadow: none;
+    border-top-left-radius: 11px; border-top-right-radius: 6px; border-bottom-right-radius: 12px; border-bottom-left-radius: 6px;
+    &:hovered {
+        color: var(--espuma);
+        icon-color: var(--espuma);
+        background-color: var(--meio);
+        border: 2px solid var(--tinta);
+        border-top-left-radius: 6px; border-top-right-radius: 12px; border-bottom-right-radius: 6px; border-bottom-left-radius: 11px;
+    }
+    &:checked {
+        color: var(--espuma);
+        icon-color: var(--espuma);
+        background-color: var(--molhado);
+        border: 2px solid var(--tinta);
+    }
+    &:pressed {
+        color: var(--abismo);
+        icon-color: var(--abismo);
+        background-color: var(--tinta);
+        border: 2px solid var(--tinta);
+    }
+    &:visual-focus { border: 2px solid var(--tinta); }
+    &:disabled {
+        color: var(--apagado);
+        icon-color: var(--apagado);
+        background: none;
+        border: none;
+    }
+}
+
+/* ---------- seletores ---------- */
+combobox {
+    padding: 4px 6px 4px 14px;
+    &:hovered {
+        color: var(--espuma);
+        icon-color: var(--espuma);
+        background-color: var(--meio);
+    }
+    &:pressed, &:checked {
+        color: var(--espuma);
+        icon-color: var(--espuma);
+        background-color: var(--molhado);
+        border: 2px solid var(--tinta);
+    }
+    /* em QML o indicador é só um ícone, sem fundo: a tinta vai na própria seta */
+    & > indicator {
+        width: 22px;
+        height: 22px;
+        icon-size: 20px;
+        icon-color: var(--tinta);
+        background: none;
+    }
+    &:hovered > indicator { icon-color: var(--espuma); }
+    &:disabled > indicator {
+        icon-color: var(--fundo);
+        background-color: var(--apagado);
+    }
+    &.editable, &.flat.editable {
+        background-color: var(--abismo);
+        border: 2px solid var(--linha);
+        border-top-left-radius: 11px; border-top-right-radius: 9px; border-bottom-right-radius: 7px; border-bottom-left-radius: 12px;
+        box-shadow: none;
+        font-weight: 700;
+        &:hovered, &:active-focus, &:visual-focus { border: 2px solid var(--tinta); }
+    }
+    &.flat > indicator { background-color: var(--tinta); }
+}
+popup, popup.combobox, menu {
+    padding: 6px;
+    color: var(--espuma);
+    background-color: var(--fundo);
+    border: 2.5px solid mix(var(--linha), var(--tinta), 0.6);
+    border-top-left-radius: 17px; border-top-right-radius: 9px; border-bottom-right-radius: 18px; border-bottom-left-radius: 8px;
+    box-shadow: 0px 4px 0px 0px modify-color(var(--sombra) set-alpha 0.85);
+}
+menuitem {
+    height: 34px;
+    padding: 7px 10px;
+    border-top-left-radius: 10px; border-top-right-radius: 6px; border-bottom-right-radius: 11px; border-bottom-left-radius: 5px;
+    &:hovered, &.with-submenu:highlighted, &:pressed, &.with-submenu:pressed {
+        color: var(--espuma);
+        background-color: var(--molhado);
+        border: 2px solid var(--tinta);
+    }
+    &:disabled { color: var(--apagado); }
+}
+menuseparator { background-color: var(--linha); height: 2px; }
+menubaritem {
+    border-top-left-radius: 9px; border-top-right-radius: 5px; border-bottom-right-radius: 10px; border-bottom-left-radius: 5px;
+    &:hovered, &:highlighted { background-color: var(--molhado); border: 2px solid var(--tinta); }
+    &:pressed { background-color: var(--tinta); color: var(--abismo); }
+}
+
+/* ---------- listas ---------- */
+itemdelegate, checkdelegate, radiodelegate, switchdelegate, swipedelegate, itemviewitem {
+    &:hovered {
+        background-color: var(--fundo-raso);
+        border: 2px solid var(--linha);
+        border-top-left-radius: 11px; border-top-right-radius: 6px; border-bottom-right-radius: 12px; border-bottom-left-radius: 5px;
+    }
+    &:active-focus {
+        background-color: var(--fundo-raso);
+        border: 2px solid var(--tinta);
+        border-top-left-radius: 11px; border-top-right-radius: 6px; border-bottom-right-radius: 12px; border-bottom-left-radius: 5px;
+        outline: none;
+    }
+    &:pressed, &:highlighted {
+        color: var(--espuma);
+        icon-color: var(--espuma);
+        background-color: var(--molhado);
+        border: 2px solid var(--tinta);
+        border-top-left-radius: 11px; border-top-right-radius: 6px; border-bottom-right-radius: 12px; border-bottom-left-radius: 5px;
+    }
+    &.inside-list.hover-enabled {
+        &:hovered, &:active-focus, &:pressed, &:highlighted { border-top-left-radius: 11px; border-top-right-radius: 6px; border-bottom-right-radius: 12px; border-bottom-left-radius: 5px; }
+    }
+    &:disabled { color: var(--apagado); }
+}
+popup.combobox itemviewitem, popup.combobox itemdelegate, popup.combobox menuitem {
+    padding: 8px 10px;
+    inset: 2px;
+    &:highlighted, &:hovered {
+        color: var(--abismo);
+        background-color: var(--tinta);
+        border: 2px solid var(--tinta);
+        border-top-left-radius: 10px; border-top-right-radius: 6px; border-bottom-right-radius: 11px; border-bottom-left-radius: 5px;
+    }
+}
+itemviewitem.inside-table {
+    &:hovered, &:highlighted, &:pressed, &:active-focus { border: none; border-radius: 0px; }
+    &[position="beginning"] { border-top-left-radius: 11px; border-bottom-left-radius: 6px; }
+    &[position="end"] { border-top-right-radius: 6px; border-bottom-right-radius: 12px; }
+}
+graphicsview itemviewitem:highlighted { background-color: var(--molhado); border: 2px solid var(--tinta); }
+graphicsview focusframe { border: 2px solid var(--linha); border-top-left-radius: 11px; border-top-right-radius: 6px; border-bottom-right-radius: 12px; border-bottom-left-radius: 5px; }
+
+/* ---------- campos ---------- */
+textfield, textarea, searchfield, spinbox {
+    height: 36px;
+    font-weight: 700;
+    color: var(--espuma);
+    background-color: var(--abismo);
+    border: 2px solid var(--linha);
+    border-top-left-radius: 11px; border-top-right-radius: 9px; border-bottom-right-radius: 7px; border-bottom-left-radius: 12px;
+    &:hovered { border: 2px solid mix(var(--linha), var(--tinta), 0.5); }
+    &:active-focus, &:visual-focus { border: 2px solid var(--tinta); outline: none; }
+    & > .placeholder { color: var(--nevoa); }
+    &:disabled { color: var(--apagado); background-color: var(--fundo-raso); border: 2px solid var(--fundo-raso); }
+}
+textfield, searchfield { padding: 6px 12px; }
+spinbox {
+    & > indicator {
+        width: 26px;
+        icon-color: var(--espuma);
+        color: var(--espuma);
+        background-color: var(--meio);
+        border: none;
+        border-top-left-radius: 9px; border-top-right-radius: 6px; border-bottom-right-radius: 6px; border-bottom-left-radius: 9px;
+        margin: 5px;
+        &:hovered { background-color: var(--tinta); icon-color: var(--abismo); color: var(--abismo); border: none; margin: 5px; border-top-left-radius: 9px; border-top-right-radius: 6px; border-bottom-right-radius: 6px; border-bottom-left-radius: 9px; }
+        &:pressed { background-color: var(--espuma); icon-color: var(--abismo); color: var(--abismo); border: none; margin: 5px; }
+        &.decrease, &.increase { border: none; border-top-left-radius: 9px; border-top-right-radius: 6px; border-bottom-right-radius: 6px; border-bottom-left-radius: 9px; }
+        &.increase { border-top-left-radius: 6px; border-top-right-radius: 9px; border-bottom-right-radius: 9px; border-bottom-left-radius: 6px; }
+    }
+    &.constrained > indicator { background: none; margin: 0px; margin-right: 4px; &:hovered { background: none; icon-color: var(--tinta); margin: 0px; margin-right: 4px; } }
+}
+
+/* ---------- caixas, opções e chaves ---------- */
+checkbox, radiobutton, switch { font-weight: 700; spacing: 8px; }
+checkbox, checkdelegate, menuitem, radiobutton, radiodelegate {
+    & > indicator {
+        width: 22px;
+        height: 22px;
+        background-color: var(--abismo);
+        border: 2.5px solid var(--nevoa);
+        border-top-left-radius: 8px; border-top-right-radius: 6px; border-bottom-right-radius: 9px; border-bottom-left-radius: 5px;
+    }
+    &:hovered > indicator { border: 2.5px solid var(--tinta); }
+    &:checked > indicator, &.indeterminate > indicator { background-color: var(--tinta); border: 2.5px solid var(--tinta); }
+    &:checked:hovered > indicator { border: 2.5px solid var(--espuma); }
+    &:disabled > indicator { background-color: var(--fundo-raso); border: 2.5px solid var(--linha); }
+    &:checked:disabled > indicator { background-color: var(--linha); }
+}
+checkbox, checkdelegate, menuitem {
+    &:checked > indicator { background-image: url("../images/certo.svg") mask var(--abismo); }
+    &.indeterminate > indicator { background-image: url("../images/meio.svg") mask var(--abismo); }
+}
+radiobutton, radiodelegate, menuitem.exclusive {
+    & > indicator { border-top-left-radius: 11px; border-top-right-radius: 10px; border-bottom-right-radius: 12px; border-bottom-left-radius: 10px; }
+    &:checked > indicator { background-image: url("../images/ponto.svg") mask var(--abismo); }
+}
+switch, switchdelegate {
+    & > indicator {
+        width: 46px;
+        height: 24px;
+        background-color: var(--abismo);
+        border: 2.5px solid var(--nevoa);
+        border-top-left-radius: 12px; border-top-right-radius: 11px; border-bottom-right-radius: 13px; border-bottom-left-radius: 10px;
+        & > handle {
+            width: 22px;
+            height: 22px;
+            background-color: var(--nevoa);
+            border: 3px solid var(--abismo);
+            border-top-left-radius: 11px; border-top-right-radius: 10px; border-bottom-right-radius: 12px; border-bottom-left-radius: 9px;
+        }
+    }
+    &:hovered > indicator { border: 2.5px solid var(--tinta); }
+    &:checked > indicator {
+        background-color: var(--tinta);
+        border: 2.5px solid var(--tinta);
+        & > handle { background-color: var(--espuma); border: 3px solid var(--abismo); }
+    }
+    &:disabled > indicator { background-color: var(--fundo-raso); border: 2.5px solid var(--linha); & > handle { background-color: var(--linha); } }
+}
+
+/* ---------- barras ---------- */
+slider, rangeslider {
+    background-color: var(--abismo);
+    border: 2px solid var(--linha);
+    border-top-left-radius: 6px; border-top-right-radius: 5px; border-bottom-right-radius: 6px; border-bottom-left-radius: 4px;
+    & > fill { background-color: var(--tinta); border: 2px solid var(--tinta); border-top-left-radius: 6px; border-top-right-radius: 5px; border-bottom-right-radius: 6px; border-bottom-left-radius: 4px; }
+    & > handle {
+        width: 26px;
+        height: 26px;
+        background-color: var(--espuma);
+        border: 5px solid var(--tinta);
+        border-top-left-radius: 13px; border-top-right-radius: 11px; border-bottom-right-radius: 14px; border-bottom-left-radius: 12px;
+        box-shadow: 0px 2px 0px 0px var(--sombra);
+        &:hovered { border: 4px solid var(--espuma); background-color: var(--tinta); border-top-left-radius: 11px; border-top-right-radius: 14px; border-bottom-right-radius: 12px; border-bottom-left-radius: 13px; }
+        &:pressed { border: 6px solid var(--espuma); background-color: var(--tinta); box-shadow: none; }
+    }
+    &.horizontal { height: 10px; }
+    &.vertical { width: 10px; }
+    &:disabled { & > fill { background-color: var(--linha); border: none; } & > handle { background-color: var(--fundo); border: 5px solid var(--linha); } }
+}
+slider:visual-focus > handle, rangeslider > handle:active-focus { border: 4px solid var(--espuma); background-color: var(--tinta); outline: none; }
+progressbar {
+    background-color: var(--abismo);
+    border: 2px solid var(--linha);
+    border-top-left-radius: 9px; border-top-right-radius: 6px; border-bottom-right-radius: 9px; border-bottom-left-radius: 5px;
+    & > track, & > chunk { background-color: var(--tinta); border: none; border-top-left-radius: 9px; border-top-right-radius: 6px; border-bottom-right-radius: 9px; border-bottom-left-radius: 5px; }
+    &.horizontal { height: 14px; }
+    &.vertical { width: 14px; }
+}
+scrollbar {
+    border: none;
+    &.horizontal, &.vertical { border: none; }
+    & > handle {
+        background-color: var(--linha);
+        border: none;
+        border-top-left-radius: 5px; border-top-right-radius: 4px; border-bottom-right-radius: 5px; border-bottom-left-radius: 4px;
+        &:hovered, &:pressed { background-color: var(--tinta); border: none; }
+    }
+}
+busyindicator { color: var(--tinta); icon-color: var(--tinta); }
+
+/* ---------- etiqueta de dica: um adesivo de tinta ---------- */
+tooltip {
+    padding: 7px 13px;
+    color: var(--abismo);
+    font-weight: 800;
+    background-color: var(--tinta);
+    border: 2px solid var(--abismo);
+    border-top-left-radius: 5px; border-top-right-radius: 13px; border-bottom-right-radius: 6px; border-bottom-left-radius: 12px;
+    box-shadow: 0px 3px 0px 0px modify-color(var(--sombra) set-alpha 0.8);
+}
+
+/* ---------- títulos, cartões, avisos ---------- */
+heading {
+    font-weight: 800;
+    &.level-1, &.level-2, &.primary.level-1, &.primary.level-2 { font-family: "Titan One"; font-weight: 400; }
+}
+card, chip, dialog { border: 2px solid var(--linha); border-top-left-radius: 17px; border-top-right-radius: 9px; border-bottom-right-radius: 18px; border-bottom-left-radius: 8px; box-shadow: 0px 4px 0px 0px var(--sombra); }
+card { &:hovered { border: 2px solid var(--tinta); } }
+chip { font-weight: 700; border-top-left-radius: 12px; border-top-right-radius: 8px; border-bottom-right-radius: 13px; border-bottom-left-radius: 7px; box-shadow: none; }
+inlinemessage { padding: 8px; font-weight: 700; border: 2px solid var(--tinta); border-top-left-radius: 14px; border-top-right-radius: 8px; border-bottom-right-radius: 15px; border-bottom-left-radius: 7px; }
+navigationtabbutton {
+    font-weight: 700;
+    border-top-left-radius: 12px; border-top-right-radius: 7px; border-bottom-right-radius: 13px; border-bottom-left-radius: 6px;
+    &:hovered { background-color: var(--fundo-raso); }
+    &:checked { background-color: var(--molhado); border: 2px solid var(--tinta); }
+}
+
+/* ---------- abas ---------- */
+tabbutton {
+    padding: 8px 14px;
+    color: var(--nevoa);
+    background-color: var(--fundo-raso);
+    border: none;
+    &[direction="top"], &[direction="bottom"] { border: none; border-radius: 0px; border-top-left-radius: 14px; border-top-right-radius: 8px; }
+    &:hovered { color: var(--espuma); background-color: var(--meio); }
+    &:checked, &:highlighted {
+        color: var(--espuma);
+        background-color: var(--molhado);
+        border: none;
+        &[direction="top"] { border: none; border-bottom: 3px solid var(--tinta); border-top-left-radius: 14px; border-top-right-radius: 8px; }
+        &[direction="bottom"] { border: none; border-top: 3px solid var(--tinta); }
+    }
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Troca a paleta do computador inteiro.
-#   ocean-tema recife | abissal | porto | proximo | qual
-#   ocean-tema fundo FOTO     papel de parede seu; as duas tintas se ajustam de leve a ele (Matugen)
+#   ocean-tema recife | abissal | porto | cidade | proximo | qual
+#   ocean-tema fundo FOTO     papel de parede seu, só para o tema em uso; as duas tintas se ajustam de leve a ele (Matugen)
 #   ocean-tema fundo --padrao volta ao papel de parede e às tintas do tema
 #   ocean-tema atualizar      baixa a versão nova do repositório e reaplica
 set -u
@@ -16,11 +16,11 @@ if [ "${1:-}" = atualizar ]; then
 fi
 if [ "${1:-}" = fundo ]; then
   foto="${2:-}"; gera="$dados/ocean-edition/geradores"
-  if [ "$foto" = --padrao ]; then rm -f "$estado/foto"; python3 "$gera/ocean_mare.py" --desligar
+  if [ "$foto" = --padrao ]; then rm -f "$estado/foto-$atual"; python3 "$gera/ocean_mare.py" --desligar "$atual"
   else
     [ -f "$foto" ] || { echo "Não achei a imagem: $foto" >&2; exit 2; }
-    foto="$(realpath "$foto")"; echo "$foto" > "$estado/foto"
-    if tem matugen; then python3 "$gera/ocean_mare.py" "$foto" || exit 1; else echo "Sem o matugen, só o papel de parede muda. Para as tintas seguirem a foto: sudo pacman -S matugen"; fi
+    foto="$(realpath "$foto")"; echo "$foto" > "$estado/foto-$atual"
+    if tem matugen; then python3 "$gera/ocean_mare.py" "$foto" "$atual" || exit 1; else echo "Sem o matugen, só o papel de parede muda. Para as tintas seguirem a foto: sudo pacman -S matugen"; fi
   fi
   python3 "$gera/gerar.py" >/dev/null || exit 1
   set -- "$atual"
@@ -28,16 +28,16 @@ fi
 alvo="${1:-proximo}"; alvo="${alvo,,}"; alvo="${alvo#oceanedition}"
 case "$alvo" in
   qual) echo "$atual"; exit 0;;
-  proximo|próximo) case "$atual" in recife) alvo=abissal;; abissal) alvo=porto;; *) alvo=recife;; esac;;
-  recife|abissal|porto) ;;
-  *) echo "Uso: ocean-tema recife | abissal | porto | proximo | qual | fundo FOTO | atualizar" >&2; exit 2;;
+  proximo|próximo) case "$atual" in recife) alvo=abissal;; abissal) alvo=porto;; porto) alvo=cidade;; *) alvo=recife;; esac;;
+  recife|abissal|porto|cidade) ;;
+  *) echo "Uso: ocean-tema recife | abissal | porto | cidade | proximo | qual | fundo FOTO | atualizar" >&2; exit 2;;
 esac
 ident="OceanEdition${alvo^}"
 gravar() { kwriteconfig6 "$@" >/dev/null 2>&1 || true; }
 
-# Kvantum: grava direto, sem abrir o gerenciador
-mkdir -p "$conf/Kvantum"
-gravar --file "$conf/Kvantum/kvantum.kvconfig" --group General --key theme "$ident"
+# Estilo dos controles (Union): um só para todas as paletas, segue o esquema de cores
+gravar --file kdeglobals --group KDE --key unionStyle ocean-edition
+gravar --file kdeglobals --group KDE --key widgetStyle union
 # Uma cor de destaque escolhida à mão esconderia a tinta da paleta
 gravar --file kdeglobals --group General --key AccentColor --delete ""
 gravar --file kdeglobals --group General --key LastUsedCustomAccentColor --delete ""
@@ -51,12 +51,19 @@ gravar --file kwinrc --group org.kde.kdecoration2 --key BorderSizeAuto false
 tem plasma-apply-lookandfeel && plasma-apply-lookandfeel -a "org.oceanedition.$alvo" >/dev/null 2>&1
 # mesmo nome, cores novas: sem isto o Plasma acha que nada mudou
 tem plasma-apply-colorscheme && { plasma-apply-colorscheme BreezeDark; plasma-apply-colorscheme "$ident"; } >/dev/null 2>&1
-fundo="$dados/wallpapers/OceanEdition${alvo^}"; [ -f "$estado/foto" ] && fundo="$(cat "$estado/foto")"
+fundo="$dados/wallpapers/OceanEdition${alvo^}"; f="$(cat "$estado/foto-$alvo" 2>/dev/null || true)"; [ -f "$f" ] && fundo="$f"
 if [ -e "$fundo" ] && tem plasma-apply-wallpaperimage; then plasma-apply-wallpaperimage "$fundo" >/dev/null 2>&1 || true; fi
 
 # Terminal: "atual" aponta para a paleta em uso
 ln -sfn "$alvo" "$dados/ocean-edition/cores/atual"
 mkdir -p "$dados/konsole"; cp "$dados/ocean-edition/cores/atual/OceanEdition.colorscheme" "$dados/konsole/" 2>/dev/null
+python3 -B "$dados/ocean-edition/geradores/ocean_externos.py" --aplicar "$alvo" >/dev/null 2>&1 || true
 tem kitty && pkill -USR1 -x kitty 2>/dev/null
 for q in qdbus6 qdbus-qt6 qdbus; do tem "$q" && { "$q" org.kde.KWin /KWin reconfigure >/dev/null 2>&1; "$q" org.kde.KWin /Effects org.kde.kwin.Effects.reconfigureEffect ocean-splat >/dev/null 2>&1; break; }; done
 echo "$alvo" > "$estado/paleta"
+# Os programas abertos releem estilo e ícones só quando são avisados, e depois que tudo já foi gravado
+avisar() { dbus-send --session --type=signal "$@" 2>/dev/null || true; }
+sleep .4
+avisar /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:2 int32:0
+avisar /KDEPlatformTheme org.kde.KDEPlatformTheme.refreshFonts
+for g in 0 1 2 3 4 5; do avisar /KIconLoader org.kde.KIconLoader.iconChanged int32:$g; done

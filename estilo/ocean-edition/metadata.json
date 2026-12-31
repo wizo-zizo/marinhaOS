@@ -1,0 +1,9 @@
+{
+    "input-type": "css",
+    "name": "Ocean Edition",
+    "description": "Controles de tinta: cantos tortos, sombra dura e contorno grosso. Segue as cores do esquema em uso.",
+    "version": "0.3",
+    "license": "MIT",
+    "url": "https://github.com/wizo-zizo/marinhaOS",
+    "authors": ["Ocean Edition"]
+}

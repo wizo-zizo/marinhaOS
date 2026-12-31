@@ -4,7 +4,7 @@ import json
 from ocean_edition import DATA, PALETAS, grupo, mix, paleta, rgb
 
 # azul e lilás só existem no terminal; as outras cores vêm da paleta
-EXTRA = {"Recife": ("#6b9fd8", "#a894d8"), "Abissal": ("#7f98e0", "#c792d6"), "Porto": ("#78a9bd", "#bd93ab")}
+EXTRA = {"Recife": ("#6b9fd8", "#a894d8"), "Abissal": ("#7f98e0", "#c792d6"), "Porto": ("#78a9bd", "#bd93ab"), "Cidade": ("#7fa3e8", "#b59af0")}
 
 
 def dezesseis(chave, p):

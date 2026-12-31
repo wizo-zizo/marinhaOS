@@ -17,13 +17,16 @@ PALETAS = {
         "0c0b12 161522 34304c e5e1ef 9c96b0 a48be0 a3cf6a 6fcaa3 dfc474 e2708e"),
     "Porto": ("Porto pirata",
         "0b1213 131e1f 2e4344 ece5d6 9caba5 dcab4c e2765a 74c29a e39a5c e47780"),
+    "Cidade": ("Maré urbana",
+        "0e0e12 19191f 3a3a46 ecebe4 a4a3af d2da52 9484f0 74cc98 e6a850 ea6d7a"),
 }
 NOMES = "abismo fundo recife espuma nevoa a b ok aviso erro".split()
 
 # Palavras que identificam a variante do pacote "Splatoon 3" para cada paleta, em ordem de preferência
 CURSOR = {"Recife": ("cyan", "ciano", "yellow", "amarelo"),
           "Abissal": ("yellow", "amarelo", "cyan", "ciano"),
-          "Porto": ("cyan", "ciano", "blue", "azul")}
+          "Porto": ("cyan", "ciano", "blue", "azul"),
+          "Cidade": ("yellow", "amarelo", "blue", "azul")}
 
 
 def rgb(h):
@@ -145,7 +148,7 @@ def gerar():
             "X-Plasma-APIVersion": "2"}, indent=2, ensure_ascii=False))
         partes = [
             grupo("kdeglobals][General", {"ColorScheme": ident}),
-            grupo("kdeglobals][KDE", {"widgetStyle": "kvantum"}),
+            grupo("kdeglobals][KDE", {"widgetStyle": "union"}),
             grupo("kdeglobals][Icons", {"Theme": ident}),
             grupo("plasmarc][Theme", {"name": "OceanEdition"}),
             grupo("kwinrc][org.kde.kdecoration2", {

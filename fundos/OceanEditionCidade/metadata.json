@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "OceanEditionCidade",
+    "Name": "Ocean Edition - Maré urbana",
+    "License": "CC-BY-4.0",
+    "Authors": [
+      {
+        "Name": "Ocean Edition"
+      }
+    ]
+  }
+}

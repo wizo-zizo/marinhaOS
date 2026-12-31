@@ -5,31 +5,13 @@ import os
 import random
 from pathlib import Path
 from ocean_edition import DATA, PALETAS, grupo, mix, paleta
+import ocean_simbolos as S
+from ocean_simbolos import C, F, K, L, circ
 from tinta import gotas, n, respingo, suave, torto
 
 
 def roda(cx, cy, r, k, i0=0):
     return [(cx + math.cos(i0 + i * 2 * math.pi / k) * r, cy + math.sin(i0 + i * 2 * math.pi / k) * r) for i in range(k)]
-
-
-def L(d):       # traço grosso na cor abismo
-    return f'<path class="t" d="{d}"/>'
-
-
-def F(d):       # preenchido na cor abismo
-    return f'<path class="f" d="{d}"/>'
-
-
-def C(d):       # detalhe claro, traço
-    return f'<path class="c" d="{d}"/>'
-
-
-def K(d):       # detalhe claro, preenchido
-    return f'<path class="k" d="{d}"/>'
-
-
-def circ(x, y, r):
-    return f"M{n(x - r)} {n(y)}a{r} {r} 0 1 1 {2 * r} 0a{r} {r} 0 1 1 {-2 * r} 0Z"
 
 
 # Cada símbolo cabe em 48x48, com folga de uns 9 px
@@ -69,7 +51,7 @@ APPS = {
     "arquivos": (BAU, "a", "system-file-manager org.kde.dolphin file-manager"),
     "navegador": (BUSSOLA, "a", "internet-web-browser web-browser"),
     "ajustes": (TIMAO, "a", "preferences-system systemsettings org.kde.systemsettings preferences-desktop"),
-    "jogos": (PEIXE, "b", "applications-games input-gaming preferences-desktop-gaming"),
+    "jogos": (PEIXE, "b", "applications-games input-gaming"),
     "terminal": (SONAR, "a", "utilities-terminal org.kde.konsole konsole"),
     "ajuda": (BOIA, "b", "help-browser system-help khelpcenter org.kde.khelpcenter"),
     "musica": (ONDA, "a", "multimedia-audio-player elisa org.kde.elisa applications-multimedia"),
@@ -80,9 +62,75 @@ APPS = {
     "captura": (PERISCOPIO, "a", "spectacle org.kde.spectacle applets-screenshooter"),
     "video": (CONCHA, "b", "multimedia-video-player haruna org.kde.haruna"),
     "monitor": (FAROL, "a", "utilities-system-monitor org.kde.plasma-systemmonitor ksysguardd"),
-    "calendario": (MARE, "a", "office-calendar korganizer org.kde.merkuro.calendar preferences-system-time"),
+    "calendario": (MARE, "a", "office-calendar korganizer org.kde.merkuro.calendar"),
     "calculadora": (CALCULO, "a", "accessories-calculator kcalc org.kde.kcalc"),
-    "senhas": (CADEADO, "a", "kwalletmanager org.kde.kwalletmanager5 preferences-desktop-cryptography"),
+    "senhas": (CADEADO, "a", "kwalletmanager org.kde.kwalletmanager5"),
+    # navegadores: a bússola muda de tinta para dar para saber qual é qual
+    "raposa": (BUSSOLA, "b", "firefox org.mozilla.firefox firefox-esr firefox-developer-edition librewolf io.gitlab.librewolf-community waterfox floorp zen-browser app.zen_browser.zen cachy-browser"),
+    "cromo": (BUSSOLA, "ok", "google-chrome com.google.Chrome chromium org.chromium.Chromium chrome ungoogled-chromium"),
+    "outros": (BUSSOLA, "aviso", "brave brave-browser brave-desktop com.brave.Browser vivaldi vivaldi-stable opera microsoft-edge com.microsoft.Edge falkon org.kde.falkon epiphany org.gnome.Epiphany"),
+    "cebola": (BUSSOLA, "nevoa", "tor-browser torbrowser mullvad-browser"),
+    # jogos
+    "vapor": (S.SUBMARINO, "a", "steam com.valvesoftware.Steam steam-native steamlink"),
+    "consoles": (S.CONTROLE, "b", "lutris net.lutris.Lutris heroic com.heroicgameslauncher.hgl bottles com.usebottles.bottles retroarch org.libretro.RetroArch itch ryujinx dolphin-emu pcsx2 input-gamepad preferences-desktop-gaming"),
+    "blocos": (S.CUBO, "ok", "prismlauncher org.prismlauncher.PrismLauncher minecraft minecraft-launcher com.mojang.Minecraft gdlauncher modrinth horizon"),
+    # conversa
+    "polvo": (S.POLVO, "a", "discord com.discordapp.Discord vesktop dev.vencord.Vesktop webcord discord-canary teamspeak3 mumble"),
+    "aviaozinho": (S.BARQUINHO, "a", "telegram org.telegram.desktop telegram-desktop"),
+    "balao": (S.BALAO, "ok", "whatsapp whatsapp-desktop zapzap com.rtosta.zapzap whatsie signal-desktop org.signal.Signal element io.element.Element slack zoom teams user-available"),
+    # som e imagem
+    "buzio": (S.BUZIO, "ok", "spotify spotify-client com.spotify.Client spotify-launcher strawberry clementine rhythmbox audacious tidal-hifi deezer youtube-music"),
+    "filme": (CONCHA, "b", "vlc org.videolan.VLC mpv io.mpv.Mpv celluloid smplayer kodi org.kde.dragonplayer dragonplayer"),
+    "estudio": (S.CAMERA, "b", "obs com.obsproject.Studio obs-studio kamoso cheese simplescreenrecorder"),
+    "corte": (S.TESOURA, "a", "kdenlive org.kde.kdenlive shotcut openshot davinci-resolve"),
+    "gravador": (S.MICROFONE, "b", "audacity org.audacityteam.Audacity tenacity ardour audio-input-microphone krecorder"),
+    "pincel": (S.PINCEL, "b", "krita org.kde.krita calligrakrita gimp org.gimp.GIMP inkscape org.inkscape.Inkscape kolourpaint org.kde.kolourpaint mypaint pinta applications-graphics blender org.blender.Blender"),
+    # trabalho
+    "codigo": (S.CODIGO, "a", "code visual-studio-code com.visualstudio.code vscodium com.vscodium.codium code-oss org.kde.kdevelop kdevelop applications-development qtcreator zed dev.zed.Zed"),
+    "escritor": (FOLHA, "a", "libreoffice-writer onlyoffice-desktopeditors org.onlyoffice.desktopeditors libreoffice-main libreoffice-startcenter libreoffice applications-office wps-office-wpsmain x-office-document obsidian md.obsidian.Obsidian"),
+    "planilha": (S.PLANILHA, "ok", "libreoffice-calc wps-office-etmain x-office-spreadsheet"),
+    "apresenta": (S.GRAFICO, "b", "libreoffice-impress libreoffice-draw wps-office-wppmain x-office-presentation"),
+    "livro": (S.LIVRO, "a", "okular org.kde.okular evince org.gnome.Evince calibre calibre-gui foliate zathura accessories-dictionary applications-education"),
+    "correio": (GARRAFA, "a", "thunderbird org.mozilla.Thunderbird org.mozilla.thunderbird betterbird geary evolution"),
+    "cofre": (CADEADO, "b", "keepassxc org.keepassxc.KeePassXC bitwarden com.bitwarden.desktop 1password"),
+    "rede": (S.REDEPESCA, "ok", "qbittorrent org.qbittorrent.qBittorrent transmission ktorrent org.kde.ktorrent deluge kget"),
+    "barril": (S.BARRIL, "a", "ark org.kde.ark utilities-file-archiver file-roller partitionmanager org.kde.partitionmanager gparted drive-harddisk preferences-system-disks disk-usage-analyzer filelight org.kde.filelight"),
+    "ampulheta": (S.AMPULHETA, "a", "timeshift btrfs-assistant snapper snapper-gui deja-dup kup kbackup"),
+    "escafandro": (S.ESCAFANDRO, "a", "virtualbox virt-manager qemu org.virt_manager.virt-manager gnome-boxes"),
+    "casa": (VELEIRO, "a", "cachyos-hello org.cachyos.hello cachyos cachyos-kernel-manager cachyos-packageinstaller org.cachyos.KernelManager org.cachyos.scx-manager octopi pamac system-software-update plasma-welcome org.kde.plasma-welcome"),
+    "celular": (S.CELULAR, "a", "kdeconnect org.kde.kdeconnect.app org.kde.kdeconnect smartphone phone preferences-kde-connect"),
+    # módulos das Configurações
+    "teclado": (S.TECLADO, "a", "preferences-desktop-keyboard input-keyboard preferences-desktop-keyboard-shortcut input-keyboard-virtual"),
+    "mouse": (S.MOUSE, "a", "preferences-desktop-mouse input-mouse preferences-desktop-peripherals"),
+    "toque": (S.TOQUE, "a", "preferences-desktop-touchpad input-touchpad preferences-desktop-gestures"),
+    "mesa": (S.MESA, "a", "preferences-desktop-tablet input-tablet preferences-desktop-touchscreen"),
+    "tela": (S.TELA, "a", "preferences-desktop-display preferences-desktop-display-randr video-display computer preferences-desktop-display-color preferences-desktop-virtual preferences-desktop-activities"),
+    "som": (S.BUZIO, "a", "preferences-desktop-sound preferences-desktop-multimedia audio-card audio-headphones multimedia-volume-control pavucontrol org.pulseaudio.pavucontrol"),
+    "estrela": (S.ESTRELA, "b", "preferences-desktop-accessibility"),
+    "azul": (S.RAIOAZUL, "a", "preferences-system-bluetooth bluetooth bluedevil"),
+    "impressora": (S.IMPRESSORA, "a", "printer preferences-devices-printer system-config-printer document-print"),
+    "sinal": (S.REDE, "a", "preferences-system-network preferences-system-network-connection network-wireless preferences-system-network-proxy network-wired network-vpn network-wireless-hotspot applications-internet"),
+    "globo": (S.GLOBO, "a", "preferences-online-accounts map-globe preferences-web-browser-shortcuts knetattach preferences-system-network-sharing"),
+    "quadro": (S.QUADRO, "a", "preferences-desktop-wallpaper preferences-system-splash ocean-fundo"),
+    "respingo": (S.SPLASH, "b", "preferences-desktop-effects preferences-desktop-animations preferences-desktop-plasma-theme preferences-desktop-theme preferences-desktop-theme-global preferences-desktop-theme-applications"),
+    "paleta": (S.PALETA, "a", "preferences-desktop-color color-picker kcolorchooser ocean-paleta"),
+    "grade": (S.GRADE, "a", "preferences-desktop-icons applications-all applications-other preferences-desktop-emoticons kmenuedit"),
+    "seta": (S.SETA, "a", "preferences-desktop-cursors preferences-desktop-default-applications"),
+    "letras": (S.LETRAS, "a", "preferences-desktop-font preferences-desktop-font-installer kfontview font-x-generic"),
+    "janela": (S.JANELA, "a", "preferences-system-windows preferences-system-windows-actions preferences-desktop-theme-windowdecorations preferences-system-tabbox preferences-system-windows-effect-screenedge preferences-desktop-screensaver"),
+    "sino": (S.SINO, "a", "preferences-desktop-notification-bell preferences-desktop-notification"),
+    "enguia": (S.ENGUIA, "a", "preferences-system-power-management preferences-system-power battery org.kde.kinfocenter"),
+    "relogio": (S.RELOGIO, "a", "preferences-system-time clock kronometer org.kde.kclock kclock alarm-clock"),
+    "gente": (S.GENTE, "a", "preferences-system-users system-users preferences-desktop-user preferences-desktop-feedback"),
+    "pessoa": (S.PESSOA, "a", "user-identity preferences-desktop-user-password system-user-prompt dialog-password"),
+    "escudo": (S.ESCUDO, "a", "preferences-security security-high preferences-desktop-firewall firewall-config ufw gufw plasmafirewall"),
+    "lupa": (S.LUPA, "a", "preferences-desktop-search baloo plasma-search krunner preferences-desktop-baloo ocean-lancador"),
+    "noite": (S.SOL, "aviso", "redshift-status-on lighttable preferences-desktop-display-nightcolor"),
+    "bandeira": (S.BANDEIRA, "a", "preferences-desktop-locale"),
+    "porta": (S.PORTA, "a", "preferences-system-login system-log-out preferences-system-session-services"),
+    "engrenagem": (S.ENGRENAGEM, "a", "applications-system applications-utilities system-run preferences-system-services applications-engineering"),
+    "tipo": (S.MALETA, "a", "preferences-desktop-filetype-association applications-accessories"),
+    "info": (S.AVISO_I, "a", "dialog-information help-about hwinfo"),
     "tema": (None, "a", "ocean-edition"),
 }
 PASTAS = {
@@ -127,7 +175,7 @@ def mancha(cor, semente):
 
 def pasta(p, simbolo, aberta=False):
     a, fundo = mix(p["recife"], p["nevoa"], .42), p["recife"]
-    simbolo = simbolo.replace('class="t"', f'fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="{p["a"]}" stroke-width="3.2"').replace('class="f"', f'fill="{p["a"]}"')
+    simbolo = simbolo.replace('class="t g"', 'class="t"').replace('class="t"', f'fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="{p["a"]}" stroke-width="3.2"').replace('class="f"', f'fill="{p["a"]}"')
     y, x0 = (19, 1.5) if aberta else (15.5, 4)
     x1 = 48 - x0
     aba = f'<path fill="{fundo}" d="M4 13.5A5 5 0 0 1 9 8.5H17.5C20 8.5 20.8 13 23.5 13H39A5 5 0 0 1 44 18V34H4Z"/>'
@@ -149,6 +197,9 @@ def gerar():
         p = paleta(chave)
         raiz = DATA / "icons" / f"OceanEdition{chave}"
         for sub in ("apps", "places", "simbolos"):
+            if (raiz / sub).is_dir():
+                for velho in (raiz / sub).iterdir():
+                    velho.unlink()
             (raiz / sub).mkdir(parents=True, exist_ok=True)
 
         def por(sub, nomes, svg):
@@ -169,6 +220,16 @@ def gerar():
         por("places", "user-trash", folha(lixeira(p, False), p))
         por("places", "user-trash-full", folha(lixeira(p, True), p))
         por("places", "start-here start-here-kde start-here-kde-plasma distributor-logo", folha(logo(p["a"]), p))
+        por("places", "folder-remote network-workgroup folder-network", folha(pasta(p, f'<g transform="translate(7.4 9.8) scale(.7)">{S.REDE}</g>'), p))
+        por("places", "folder-recent document-open-recent folder-temp", folha(pasta(p, f'<g transform="translate(7.6 10) scale(.68)">{S.RELOGIO}</g>'), p))
+        por("places", "drive-harddisk-root drive-removable-media drive-harddisk-system", folha(mancha(p["a"], 9) + S.BARRIL, p))
+        css = ('<style type="text/css" id="current-color-scheme">' + "".join(f".ColorScheme-{k}{{color:{v};}}" for k, v in (
+            ("Text", p["espuma"]), ("Background", p["fundo"]), ("Highlight", p["a"]), ("NegativeText", p["erro"]), ("NeutralText", p["aviso"]))) + "</style>")
+        coloridos = {x.stem for x in (raiz / "apps").iterdir()} | {x.stem for x in (raiz / "places").iterdir()}
+        for nomes, corpo in S.glifos().items():
+            svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">{css}{corpo}</svg>\n'
+            todos = [f"{x}-symbolic" for x in nomes.split()] + [x for x in nomes.split() if x not in coloridos]
+            por("simbolos", " ".join(dict.fromkeys(todos)), svg)
         por("simbolos", "start-here-symbolic start-here-kde-symbolic start-here-kde-plasma-symbolic",
             '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 48 48"><style type="text/css" '
             f'id="current-color-scheme">.ColorScheme-Text{{color:{p["espuma"]};}}</style><path class="ColorScheme-Text" '
@@ -177,7 +238,7 @@ def gerar():
         breeze = Path("/usr/share/icons/breeze-dark/places/16")
         for arq in (raiz / "places").glob("*.svg"):
             alvo, simb = breeze / f"{arq.stem}-symbolic.svg", raiz / "simbolos" / f"{arq.stem}-symbolic.svg"
-            if alvo.is_file() and not simb.exists():
+            if alvo.is_file() and not simb.exists() and not simb.is_symlink():
                 os.symlink(alvo, simb)
         base = {"Type": "Scalable", "Size": 48, "MinSize": 16, "MaxSize": 512}
         (raiz / "index.theme").write_text("\n".join([
@@ -185,7 +246,7 @@ def gerar():
                                  "Inherits": "breeze-dark,breeze,hicolor", "Example": "folder", "FollowsColorScheme": "true",
                                  "Directories": "apps,places,simbolos"}),
             grupo("apps", {**base, "Context": "Applications"}), grupo("places", {**base, "Context": "Places"}),
-            grupo("simbolos", {**base, "Size": 16, "MinSize": 8, "Context": "Places"})]))
+            grupo("simbolos", {**base, "Size": 22, "MinSize": 8, "Context": "Status"})]))
     print("Ícones prontos")
 
 

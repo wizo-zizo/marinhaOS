@@ -1,0 +1,3 @@
+/* Parte do Breeze que vem com o sistema e troca o desenho. Nenhuma cor fixa aqui: tudo vem do esquema. */
+@import "/usr/share/union/styles/breeze/contents/css/style.css";
+@import "ocean.css";

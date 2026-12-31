@@ -26,6 +26,9 @@ panels().forEach(function (p) {
         if (!LIGAR) { var x = tira; tira = poe; poe = x; }
         c.writeConfig("extraItems", trocar(lerLista(c, "extraItems"), tira, poe));
         c.writeConfig("shownItems", trocar(lerLista(c, "shownItems"), tira, LIGAR ? poe : ""));
+        // o ícone de temas fica sempre à vista
+        var paleta = "org.oceanedition.paleta";
+        ["extraItems", "shownItems"].forEach(function (k) { c.writeConfig(k, trocar(lerLista(c, k), paleta, LIGAR ? paleta : "")); });
         c.reloadConfig();
     });
 });
