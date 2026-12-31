@@ -47,7 +47,7 @@ sys.exit(1)
 P
 }
 reiniciar_painel() {
-  if tem systemctl && systemctl --user is-active --quiet plasma-plasmashell.service; then systemctl --user restart plasma-plasmashell.service || true
+  if tem systemctl && systemctl --user is-active --quiet plasma-plasmashell.service 2>/dev/null; then systemctl --user restart plasma-plasmashell.service || true
   else diz "Saia da sessão e entre de novo para o painel atualizar."; fi
 }
 
