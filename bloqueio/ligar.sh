@@ -3,7 +3,7 @@
 #   ligar.sh [PASTA_OU_IMAGEM]   liga (ou refaz os atalhos) e usa a imagem como fundo
 #   ligar.sh --desligar          volta à tela de bloqueio do Plasma
 # O Plasma só aceita trocar a tela de bloqueio junto com o pacote do shell. Por isso a cópia do usuário aponta
-# para tudo o que é do sistema e troca apenas a pasta lockscreen. Em uma versão do Plasma que não foi testada,
+# para o que é do sistema e troca apenas a pasta lockscreen. Em uma versão do Plasma que não foi testada,
 # ela sai de cena sozinha: melhor a tela padrão do que ficar preso do lado de fora.
 set -u
 TESTADAS="6.8"
@@ -29,7 +29,10 @@ case " $TESTADAS " in *" $versao "*) ;; *) tirar; exit 0;; esac
 if [ -e "$meu" ] && [ ! -f "$marca" ]; then exit 0; fi      # a pessoa tem um shell próprio: não tocar
 novo="$meu.novo"; rm -rf "$novo"; mkdir -p "$novo/contents"
 cp "$sistema/metadata.json" "$novo/"
-for p in "$sistema"/contents/*; do [ "$(basename "$p")" = lockscreen ] || ln -s "$p" "$novo/contents/"; done
+# só o painel aceita atalhos para fora do pacote; a tela de sair e desligar precisa de cópia de verdade
+for p in "$sistema"/contents/*; do
+  case "$(basename "$p")" in lockscreen) ;; logout|defaults) cp -r "$p" "$novo/contents/";; *) ln -s "$p" "$novo/contents/";; esac
+done
 cp -r "$aqui/lockscreen" "$novo/contents/lockscreen"
 cp "$sistema"/contents/lockscreen/config.{qml,xml} "$novo/contents/lockscreen/" 2>/dev/null || true
 : > "$novo/.ocean-edition"
