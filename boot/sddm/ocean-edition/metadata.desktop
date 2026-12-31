@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Ocean Edition
+Description=A superfície: tela de entrada do Ocean Edition
+Author=Ocean Edition
+License=MIT
+Type=sddm-theme
+Version=0.3
+Theme-Id=ocean-edition
+Theme-API=2.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6

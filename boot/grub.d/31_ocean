@@ -1,0 +1,13 @@
+#!/bin/sh
+# Ocean Edition: versões antigas do sistema e a configuração da placa-mãe, no fim do menu.
+. /etc/grub.d/ocean-comum
+linux="$(rodar 10_linux)"
+case "$(printf '%s\n' "$linux" | sed '/^submenu /,$d')" in *menuentry\ *) ;; *) linux="";; esac   # o 10_ocean já mostrou tudo
+resto="$(printf '%s\n' "$linux" | sed -n '/^submenu /,$p')"
+novo="$(printf '%s\n' "$resto" | sed "s/^submenu '[^']*'/submenu 'Outras versões do sistema' --class ferramentas/")"
+conferir "$novo" || novo="$resto"
+[ -n "$novo" ] && printf '%s\n' "$novo"
+placa="$(rodar 30_uefi-firmware)"
+novo="$(printf '%s\n' "$placa" | sed "s/menuentry '[^']*'/menuentry 'Configurações da placa-mãe' --class placa/")"
+conferir "$novo" || novo="$placa"
+printf '%s\n' "$novo"

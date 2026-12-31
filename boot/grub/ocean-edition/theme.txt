@@ -1,0 +1,46 @@
+# Ocean Edition: o abismo. Gerado por geradores/ocean_boot.py
+title-text: ""
+desktop-image: "fundo.png"
+desktop-image-scale-method: "crop"
+desktop-color: "#050409"
+terminal-font: "Ocean dica Regular 17"
+terminal-left: "10%"
+terminal-top: "10%"
+terminal-width: "80%"
+terminal-height: "80%"
+terminal-border: "0"
+
++ label { left = 8% top = 17% width = 46% align = "left" font = "Ocean titulo Regular 58" color = "#e5e1ef" text = "Escolha o rumo" }
++ label { left = 8% top = 25% width = 46% align = "left" font = "Ocean item Regular 25" color = "#9c96b0" text = "4000 metros abaixo da superfície" }
+
++ boot_menu {
+  left = 8%-10
+  top = 32%
+  width = 42%
+  height = 52%
+  item_font = "Ocean item Regular 25"
+  item_color = "#e5e1ef"
+  selected_item_color = "#0c0b12"
+  icon_width = 48
+  icon_height = 48
+  item_height = 40
+  item_padding = 10
+  item_icon_space = 20
+  item_spacing = 68
+  item_pixmap_style = "item_*.png"
+  selected_item_pixmap_style = "sel_*.png"
+  scrollbar = false
+}
+
++ progress_bar {
+  id = "__timeout__"
+  left = 8%
+  top = 85%
+  width = 34%
+  height = 16
+  show_text = false
+  bar_style = "barra_*.png"
+  highlight_style = "cheia_*.png"
+}
++ label { id = "__timeout__" left = 8% top = 90% width = 46% align = "left" font = "Ocean dica Regular 17" color = "#e5e1ef" text = "Subindo em %d segundos" }
++ label { left = 8% top = 93% width = 60% align = "left" font = "Ocean dica Regular 17" color = "#9c96b0" text = "Setas para escolher, Enter para subir" }

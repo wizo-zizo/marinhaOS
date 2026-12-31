@@ -1,0 +1,153 @@
+// Ocean Edition: sobe do abismo à superfície enquanto o computador liga; ao desligar, desce.
+largura = Window.GetWidth(0);
+altura = Window.GetHeight(0);
+if (largura <= 0) { largura = Window.GetWidth(); altura = Window.GetHeight(); }
+Window.SetBackgroundTopColor(0.02, 0.016, 0.035);
+Window.SetBackgroundBottomColor(0.02, 0.016, 0.035);
+modo = Plymouth.GetMode();
+descer = 0;
+if (modo == "shutdown" || modo == "reboot") descer = 1;
+
+// Uma tela do mar tem 16:9; em monitores de outro formato ela cresce até cobrir tudo.
+telaL = largura; telaA = Math.Int(largura * 9 / 16);
+if (telaA < altura) { telaA = altura; telaL = Math.Int(altura * 16 / 9); }
+curso = 4 * telaA - altura;             // quanto a câmera anda
+escala = altura / 1080;
+
+for (i = 0; i < 4; i++) {
+  parte[i].pronta = 0;
+  parte[i].sprite = Sprite();
+  parte[i].sprite.SetZ(-100);
+}
+// Só as telas à vista ficam na memória
+fun mostrar(topo) {
+  for (i = 0; i < 4; i++) {
+    y = Math.Int(i * telaA - topo);
+    if (y < altura + 40 && y > 0 - telaA - 40) {
+      if (parte[i].pronta == 0) {
+        im = Image("mar" + i + ".png");
+        if (im.GetWidth() != telaL || im.GetHeight() != telaA) im = im.Scale(telaL, telaA + 1);
+        parte[i].sprite.SetImage(im);
+        parte[i].pronta = 1;
+        im = 0;
+      }
+      parte[i].sprite.SetPosition(Math.Int((largura - telaL) / 2), y, -100);
+      parte[i].sprite.SetOpacity(1);
+    } else {
+      if (parte[i].pronta == 1) { parte[i].sprite.SetOpacity(0); }
+    }
+  }
+}
+
+sub.imagem = Image("submarino.png");
+sub.imagem = sub.imagem.Scale(sub.imagem.GetWidth() * escala, sub.imagem.GetHeight() * escala);
+sub.sprite = Sprite(sub.imagem);
+sub.sprite.SetZ(20);
+
+for (i = 0; i < 3; i++) {
+  bolhas[i] = Image("bolha" + i + ".png");
+  bolhas[i] = bolhas[i].Scale(bolhas[i].GetWidth() * escala, bolhas[i].GetHeight() * escala);
+}
+QUANTAS = 12;
+for (i = 0; i < QUANTAS; i++) {
+  b[i].sprite = Sprite(bolhas[i % 3]);
+  b[i].x = 0.12 + Math.Random() * 0.76;
+  b[i].y = Math.Random();
+  b[i].v = 0.0016 + Math.Random() * 0.0026;
+  b[i].fase = Math.Random() * 6.28;
+  b[i].sprite.SetZ(10);
+}
+
+metros.sprite = Sprite(); metros.sprite.SetZ(30); metros.valor = -1;
+legenda.sprite = Sprite(); legenda.sprite.SetZ(30);
+fun fonte(t) { return "Titan One " + Math.Int(t * escala); }
+fun texto_legenda(t) {
+  im = Image.Text(t, 0.87, 0.91, 0.93, 1, fonte(15));
+  legenda.sprite.SetImage(im);
+  legenda.sprite.SetPosition(Math.Int(largura / 2 - im.GetWidth() / 2), Math.Int(altura * 0.905), 30);
+}
+if (descer) texto_legenda("Voltando para o fundo"); else texto_legenda("Subindo");
+
+quadro = 0; falta = 1; andar = 0; alvo = 0; progresso = 0; pedindo = 0; fim = 0;
+fun passo() {
+  quadro++;
+  t = quadro / 50;
+  // a subida anda sozinha e nunca fica atrás do progresso real; perto do topo espera o sistema
+  if (descer) falta *= 0.991; else falta *= 0.9964;
+  if (descer) alvo = 1 - falta; else alvo = 0.94 * (1 - falta);
+  if (progresso > alvo) alvo = progresso;
+  if (fim) alvo = 1;
+  if (pedindo && descer == 0) alvo = andar;       // senha do disco: para e espera
+  andar += (alvo - andar) * 0.05;
+  if (fim) andar += (1 - andar) * 0.09;
+  p = andar;
+  if (descer) p = 1 - andar;
+  mostrar(curso * (1 - p));
+
+  sx = largura / 2 - sub.imagem.GetWidth() / 2 + Math.Sin(t * 0.9) * 16 * escala;
+  sy = altura * 0.52 + Math.Sin(t * 1.7) * 11 * escala;
+  sub.sprite.SetPosition(Math.Int(sx), Math.Int(sy), 20);
+
+  for (i = 0; i < QUANTAS; i++) {
+    b[i].y -= b[i].v;
+    if (b[i].y < -0.06) { b[i].y = 1.05; b[i].x = 0.12 + Math.Random() * 0.76; }
+    b[i].sprite.SetPosition(Math.Int(b[i].x * largura + Math.Sin(t * 1.6 + b[i].fase) * 14 * escala), Math.Int(b[i].y * altura), 10);
+  }
+  if (quadro % 3 == 1) {
+    v = Math.Int((1 - p) * 400) * 10;
+    if (v != metros.valor) {
+      metros.valor = v;
+      im = Image.Text(v + " m", 0.87, 0.91, 0.93, 1, fonte(38));
+      metros.sprite.SetImage(im);
+      metros.sprite.SetPosition(Math.Int(largura / 2 - im.GetWidth() / 2), Math.Int(altura * 0.835), 30);
+    }
+  }
+}
+Plymouth.SetRefreshFunction(passo);
+
+fun ao_progredir(tempo, quanto) { if (descer == 0) progresso = quanto * 0.96; }
+Plymouth.SetBootProgressFunction(ao_progredir);
+
+// ---- senha do disco e perguntas
+caixa.imagem = Image("caixa.png");
+caixa.imagem = caixa.imagem.Scale(caixa.imagem.GetWidth() * escala, caixa.imagem.GetHeight() * escala);
+caixa.sprite = Sprite(caixa.imagem); caixa.sprite.SetOpacity(0);
+caixa.sprite.SetPosition(Math.Int(largura / 2 - caixa.imagem.GetWidth() / 2), Math.Int(altura * 0.36), 50);
+pingo = Image("pingo.png"); pingo = pingo.Scale(pingo.GetWidth() * escala, pingo.GetHeight() * escala);
+pergunta.sprite = Sprite(); pergunta.sprite.SetZ(51);
+resposta.sprite = Sprite(); resposta.sprite.SetZ(52);
+MAX = 14;
+for (i = 0; i < MAX; i++) {
+  pontos[i] = Sprite(pingo); pontos[i].SetOpacity(0);
+  pontos[i].SetPosition(Math.Int(caixa.sprite.GetX() + (22 + i * 34) * escala), Math.Int(altura * 0.36 + 20 * escala), 52);
+}
+fun perguntar(t) {
+  pedindo = 1;
+  caixa.sprite.SetOpacity(1);
+  im = Image.Text(t, 0.87, 0.91, 0.93, 1, fonte(17));
+  pergunta.sprite.SetImage(im); pergunta.sprite.SetOpacity(1);
+  pergunta.sprite.SetPosition(Math.Int(largura / 2 - im.GetWidth() / 2), Math.Int(altura * 0.36 - im.GetHeight() - 16 * escala), 51);
+}
+fun ao_pedir_senha(t, letras) {
+  perguntar("Senha para abrir o disco");
+  resposta.sprite.SetOpacity(0);
+  for (i = 0; i < MAX; i++) { if (i < letras) pontos[i].SetOpacity(1); else pontos[i].SetOpacity(0); }
+}
+fun ao_perguntar(t, dito) {
+  perguntar(t);
+  im = Image.Text(dito, 0.87, 0.91, 0.93, 1, fonte(17));
+  resposta.sprite.SetImage(im); resposta.sprite.SetOpacity(1);
+  resposta.sprite.SetPosition(Math.Int(caixa.sprite.GetX() + 26 * escala), Math.Int(altura * 0.36 + 24 * escala), 52);
+}
+fun ao_normalizar() {
+  pedindo = 0;
+  caixa.sprite.SetOpacity(0); pergunta.sprite.SetOpacity(0); resposta.sprite.SetOpacity(0);
+  for (i = 0; i < MAX; i++) pontos[i].SetOpacity(0);
+}
+Plymouth.SetDisplayPasswordFunction(ao_pedir_senha);
+Plymouth.SetDisplayQuestionFunction(ao_perguntar);
+Plymouth.SetDisplayNormalFunction(ao_normalizar);
+fun ao_avisar(t) { texto_legenda(t); }
+Plymouth.SetMessageFunction(ao_avisar);
+fun ao_sair() { fim = 1; if (descer == 0) { andar = 1; mostrar(0); } }
+Plymouth.SetQuitFunction(ao_sair);

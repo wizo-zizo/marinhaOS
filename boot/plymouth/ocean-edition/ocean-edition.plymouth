@@ -1,0 +1,10 @@
+[Plymouth Theme]
+Name=Ocean Edition
+Description=Do abismo à superfície
+ModuleName=script
+Font=Titan One 20
+MonospaceFont=Titan One 20
+
+[script]
+ImageDir=/usr/share/plymouth/themes/ocean-edition
+ScriptFile=/usr/share/plymouth/themes/ocean-edition/ocean-edition.script

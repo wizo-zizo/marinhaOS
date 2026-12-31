@@ -66,7 +66,7 @@ def pincelada(r, x0, x1, y, alt, falhas=9):
 
 def ondas(r, y, amp, passo, fim=H):
     pts, x = [], -200
-    while x < W + 600:
+    while x < W + 1500:
         pts.append((x, y + r.uniform(-amp, amp)))
         x += passo * r.uniform(.7, 1.3)
     d = f"M{n(pts[0][0])} {n(pts[0][1])}"
@@ -208,20 +208,9 @@ def recife(p, sem):
     return s
 
 
-# ------------------------------------------------------------------ Abissal: a criatura e a isca
-def abissal(p, sem):
-    r = random.Random(sem)
-    ab, fu, a, b = p["abismo"], p["fundo"], p["a"], p["b"]
-    preto = mix(ab, "#000000", .45)
-    s = [f'<rect width="{W}" height="{H}" fill="{preto}"/>']
-    for y, f in ((-60, .15), (260, .11), (560, .075), (900, .04)):
-        s.append(caminho(ondas(r, y, 40, 600), mix(preto, a, f)))
-        for _ in range(3):
-            x = r.uniform(-200, W - 900)
-            s.append(caminho(pincelada(r, x, x + r.uniform(700, 1700), y + r.uniform(60, 220), r.uniform(18, 40)), mix(preto, a, f + .03), .7))
-    ix, iy = 1290, 800                      # a isca
-    s.append(brilho(ix, iy, 1, b, (1080, 820, 600, 420, 280, 180), 5, .042))
-    s.append(caminho(ondas(r, 1760, 90, 520), mix(preto, a, .07)))
+def criatura(p, r, preto, ix, iy):
+    """Peixe-lanterna enorme, de perfil, olhando para a própria isca em (ix, iy)."""
+    ab, a, b, s = p["abismo"], p["a"], p["b"], []
     # corpo da criatura
     corpo = mix(ab, a, .2)
     sombra, dorso, luzb = mix(ab, a, .1), mix(ab, a, .3), mix(ab, b, .52)
@@ -256,15 +245,39 @@ def abissal(p, sem):
         t = -1.2 + i * .48
         s.append(traco(f"M{ix} {iy}Q{n(ix + math.sin(t) * 90)} {n(iy + 90)} {n(ix + math.sin(t) * 150)} {n(iy + 150 + math.cos(t) * 60)}", mix(b, ab, .35), 9))
     s.append(caminho(respingo(ix, iy, 92, 10, 14, 1.55), b) + caminho(bolha(ix, iy, 62, 4), mix(b, "#ffffff", .5)) + caminho(bolha(ix - 16, iy - 18, 24, 6), "#ffffff", .85))
-    # águas-vivas
+    return s
+
+
+def agua_viva(p, r, x, y, q, c, o):
+    ab, s = p["abismo"], []
+    a = p["a"]
+    cor = mix(ab, c, o)
+    s.append(brilho(x, y, q, c, (2.6, 1.9), int(x), .035))
+    for i in range(6):
+        dx = (i - 2.5) * q * .29
+        s.append(traco(f"M{n(x + dx)} {n(y)}C{n(x + dx - q * .3)} {n(y + q * .8)} {n(x + dx + q * .35)} {n(y + q * 1.5)} {n(x + dx * .7)} {n(y + q * r.uniform(2, 3))}", mix(ab, c, o * .7), q * .07))
+    s.append(caminho(f"M{x - q} {y}C{x - q} {n(y - q * 1.3)} {x + q} {n(y - q * 1.3)} {x + q} {y}Q{n(x + q * .8)} {n(y + q * .26)} {n(x + q * .6)} {n(y + q * .02)}T{n(x + q * .2)} {n(y + q * .02)}T{n(x - q * .2)} {n(y + q * .02)}T{n(x - q * .6)} {n(y + q * .02)}T{x - q} {y}Z", cor))
+    s.append(traco(f"M{n(x - q * .62)} {n(y - q * .3)}C{n(x - q * .55)} {n(y - q * .7)} {n(x - q * .25)} {n(y - q * .82)} {x} {n(y - q * .84)}", mix(cor, "#ffffff", .3), q * .09))
+    return "".join(s)
+
+
+# ------------------------------------------------------------------ Abissal: a criatura e a isca
+def abissal(p, sem):
+    r = random.Random(sem)
+    ab, fu, a, b = p["abismo"], p["fundo"], p["a"], p["b"]
+    preto = mix(ab, "#000000", .45)
+    s = [f'<rect width="{W}" height="{H}" fill="{preto}"/>']
+    for y, f in ((-60, .15), (260, .11), (560, .075), (900, .04)):
+        s.append(caminho(ondas(r, y, 40, 600), mix(preto, a, f)))
+        for _ in range(3):
+            x = r.uniform(-200, W - 900)
+            s.append(caminho(pincelada(r, x, x + r.uniform(700, 1700), y + r.uniform(60, 220), r.uniform(18, 40)), mix(preto, a, f + .03), .7))
+    ix, iy = 1290, 800                      # a isca
+    s.append(brilho(ix, iy, 1, b, (1080, 820, 600, 420, 280, 180), 5, .042))
+    s.append(caminho(ondas(r, 1760, 90, 520), mix(preto, a, .07)))
+    s += criatura(p, r, preto, ix, iy)
     for x, y, q, c, o in ((470, 520, 150, a, .62), (820, 1210, 92, a, .5), (300, 1190, 62, b, .42), (1010, 330, 60, a, .4)):
-        cor = mix(ab, c, o)
-        s.append(brilho(x, y, q, c, (2.6, 1.9), int(x), .035))
-        for i in range(6):
-            dx = (i - 2.5) * q * .29
-            s.append(traco(f"M{n(x + dx)} {n(y)}C{n(x + dx - q * .3)} {n(y + q * .8)} {n(x + dx + q * .35)} {n(y + q * 1.5)} {n(x + dx * .7)} {n(y + q * r.uniform(2, 3))}", mix(ab, c, o * .7), q * .07))
-        s.append(caminho(f"M{x - q} {y}C{x - q} {n(y - q * 1.3)} {x + q} {n(y - q * 1.3)} {x + q} {y}Q{n(x + q * .8)} {n(y + q * .26)} {n(x + q * .6)} {n(y + q * .02)}T{n(x + q * .2)} {n(y + q * .02)}T{n(x - q * .2)} {n(y + q * .02)}T{n(x - q * .6)} {n(y + q * .02)}T{x - q} {y}Z", cor))
-        s.append(traco(f"M{n(x - q * .62)} {n(y - q * .3)}C{n(x - q * .55)} {n(y - q * .7)} {n(x - q * .25)} {n(y - q * .82)} {x} {n(y - q * .84)}", mix(cor, "#ffffff", .3), q * .09))
+        s.append(agua_viva(p, r, x, y, q, c, o))
     # chaminés do fundo e o pequeno submarino, para dar o tamanho
     s.append(caminho(ondas(r, 1930, 60, 430), mix(preto, a, .035)))
     for x, h, w in ((180, 520, 84), (420, 330, 64), (640, 210, 50), (3560, 300, 70)):

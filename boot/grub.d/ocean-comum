@@ -1,0 +1,8 @@
+# Ocean Edition: usado por 10_ocean e 31_ocean. Reaproveita os scripts do próprio GRUB,
+# só troca a ordem e os nomes. Na dúvida, devolve a saída deles sem mexer em nada.
+originais=/etc/grub.d
+rodar() { [ -f "$originais/$1" ] && sh "$originais/$1" 2>/dev/null || true; }
+conferir() {   # o trecho $1 é um grub.cfg válido?
+  command -v grub-script-check >/dev/null 2>&1 || return 0
+  printf '%s\n' "$1" | grub-script-check 2>/dev/null
+}

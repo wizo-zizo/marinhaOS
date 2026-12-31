@@ -1,0 +1,15 @@
+#!/bin/sh
+# Ocean Edition: primeiro o Linux, logo abaixo o Windows. As versões antigas do sistema ficam no 31_ocean.
+. /etc/grub.d/ocean-comum
+linux="$(rodar 10_linux)"
+outros="$(rodar 30_os-prober)"
+simples="$(printf '%s\n' "$linux" | sed '/^submenu /,$d')"
+case "$simples" in *menuentry\ *) ;; *) simples="$linux";; esac
+conferir "$simples" || simples="$linux"
+printf '%s\n' "$simples"
+
+janelas="$(grep -s '^OCEAN_WINDOWS=' /etc/default/grub | tail -1 | cut -d= -f2- | tr -d "\"'")"
+nomes="$(printf '%s\n' "$outros" | sed "s/^\(menuentry '\)Windows[^']*'/\1${janelas:-Windows 11}'/")"
+# dois Windows com o mesmo nome confundem: aí ficam os nomes originais
+[ "$(printf '%s\n' "$nomes" | grep -c "^menuentry '${janelas:-Windows 11}'")" -le 1 ] && conferir "$nomes" || nomes="$outros"
+printf '%s\n' "$nomes"
