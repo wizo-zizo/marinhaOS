@@ -1,0 +1,68 @@
+IMAGENS DO SPLATOON ARCHIVES
+
+O widget mostra um desenho próprio em cada ficha. Para trocar por uma imagem sua, guarde o arquivo
+nesta pasta com o nome da lista abaixo (png, jpg, webp ou svg). Ela aparece na hora.
+
+Exemplo: splattershot.png
+
+De onde tirar imagens e papéis de parede oficiais:
+  - play.nintendo.com, na parte de papéis de parede
+  - My Nintendo, nas recompensas
+  - SplatNet 3, no aplicativo Nintendo Switch Online
+
+NOMES
+  splattershot           Splattershot
+  splattershot-jr        Splattershot Jr.
+  splattershot-pro       Splattershot Pro
+  aerospray-mg           Aerospray MG
+  n-zap-85               N-ZAP '85
+  52-gal                 .52 Gal
+  sploosh-o-matic        Sploosh-o-matic
+  h-3-nozzlenose         H-3 Nozzlenose
+  splat-roller           Splat Roller
+  dynamo-roller          Dynamo Roller
+  carbon-roller          Carbon Roller
+  octobrush              Octobrush
+  inkbrush               Inkbrush
+  splat-charger          Splat Charger
+  splatterscope          Splatterscope
+  e-liter-4k             E-liter 4K
+  goo-tuber              Goo Tuber
+  slosher                Slosher
+  bloblobber             Bloblobber
+  explosher              Explosher
+  heavy-splatling        Heavy Splatling
+  hydra-splatling        Hydra Splatling
+  ballpoint-splatling    Ballpoint Splatling
+  splat-dualies          Splat Dualies
+  dark-tetra-dualies     Dark Tetra Dualies
+  dapple-dualies         Dapple Dualies
+  splat-brella           Splat Brella
+  undercover-brella      Undercover Brella
+  luna-blaster           Luna Blaster
+  range-blaster          Range Blaster
+  tri-stringer           Tri-Stringer
+  reef-lux-450           REEF-LUX 450
+  splatana-wiper         Splatana Wiper
+  splatana-stamper       Splatana Stamper
+  shiver                 Shiver
+  frye                   Frye
+  big-man                Big Man
+  sheldon                Sheldon
+  mr-grizz               Mr. Grizz
+  judd                   Judd
+  splatsville            Splatsville
+  ammo-knights           Ammo Knights
+  naut-couture           Naut Couture
+  man-o-wardrobe         Man-o'-Wardrobe
+  crush-station          Crush Station
+  hotlantis              Hotlantis
+  grizzco                Grizzco Industries
+  salmon-run             Salmon Run
+  big-run                Big Run
+  turf-war               Turf War
+  splatfest              Splatfest
+  tableturf              Tableturf Battle
+  squidforce             SquidForce
+  tentatek               Tentatek
+  zekko                  Zekko

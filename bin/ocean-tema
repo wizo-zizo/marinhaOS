@@ -3,6 +3,7 @@
 #   ocean-tema recife | abissal | porto | cidade | proximo | qual
 #   ocean-tema fundo FOTO     papel de parede seu, só para o tema em uso; as duas tintas se ajustam de leve a ele (Matugen)
 #   ocean-tema fundo --padrao volta ao papel de parede e às tintas do tema
+#   ocean-tema mesa [arquivos | grizz | roupa] [sim | nao]    widgets da área de trabalho; sozinho, diz quais estão lá
 #   ocean-tema atualizar      baixa a versão nova do repositório e reaplica
 set -u
 dados="${XDG_DATA_HOME:-$HOME/.local/share}"; conf="${XDG_CONFIG_HOME:-$HOME/.config}"; estado="${XDG_STATE_HOME:-$HOME/.local/state}/ocean-edition"
@@ -13,6 +14,12 @@ if [ "${1:-}" = atualizar ]; then
   pasta="$(cat "$estado/repositorio" 2>/dev/null)"
   [ -x "$pasta/install.sh" ] || { echo "Não achei a pasta do repositório. Rode ./install.sh --atualizar de dentro dela." >&2; exit 1; }
   exec "$pasta/install.sh" --atualizar
+fi
+if [ "${1:-}" = mesa ]; then
+  case "${2:-}" in ""|arquivos|grizz|roupa) ;; *) echo "Uso: ocean-tema mesa arquivos | grizz | roupa  sim | nao" >&2; exit 2;; esac
+  case "${3:-sim}" in nao|não|n) l=false;; *) l=true;; esac
+  for q in qdbus6 qdbus-qt6 qdbus; do tem "$q" && exec "$q" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "var TIPO = \"${2:-}\", LIGAR = $l; $(cat "$dados/ocean-edition/ocean-mesa.js")"; done
+  exit 1
 fi
 if [ "${1:-}" = fundo ]; then
   foto="${2:-}"; gera="$dados/ocean-edition/geradores"

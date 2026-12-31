@@ -15,13 +15,15 @@ PlasmoidItem {
     toolTipSubText: "Troque as tintas do computador"
     property string trocando: ""
     property string emUso: ""
-    onExpandedChanged: if (raiz.expanded) sistema.rodar("ocean-tema qual")
+    onExpandedChanged: if (raiz.expanded) sistema.rodar("ocean-tema qual"), sistema.rodar("ocean-tema mesa")
+    property var naMesa: []
     P5.DataSource {
         id: sistema
         engine: "executable"
         onNewData: (fonte, dados) => {
             disconnectSource(fonte);
             if (fonte.endsWith(" qual")) { raiz.emUso = dados.stdout.trim(); return; }
+            if (fonte.includes("ocean-tema mesa")) { raiz.naMesa = dados.stdout.trim().split(/\s+/); return; }
             raiz.trocando = "";
             if (raiz.expanded) rodar("ocean-tema qual");
         }
@@ -36,13 +38,16 @@ PlasmoidItem {
         id: folha
         Layout.preferredWidth: 340; Layout.preferredHeight: coluna.implicitHeight + 32
         Layout.minimumWidth: 300; Layout.minimumHeight: Layout.preferredHeight; Layout.maximumHeight: Layout.preferredHeight
+        readonly property var tons: cores
+        property int aba: 0
         Cores { id: cores }
         ColumnLayout {
             id: coluna
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
             spacing: 12
-            Text { text: "Escolha a tinta"; color: cores.espuma; font { family: cores.titulo; pixelSize: 19 } }
+            Abas { cores: folha.tons; Layout.fillWidth: true; nomes: ["Tintas", "Área de trabalho"]; atual: folha.aba; onEscolhida: (q) => folha.aba = q }
             GridLayout {
+                visible: folha.aba === 0
                 columns: 2; columnSpacing: 10; rowSpacing: 10; Layout.fillWidth: true
                 Repeater {
                     model: Paletas.lista
@@ -70,8 +75,22 @@ PlasmoidItem {
                     }
                 }
             }
-            Botao { cores: cores; Layout.fillWidth: true; texto: "Escolher papel de parede"; semente: 3; cor: cores.a; corTexto: cores.abismo; onAcionado: { raiz.expanded = false; sistema.rodar("ocean-menu fundos"); } }
-            Botao { cores: cores; Layout.fillWidth: true; texto: "Voltar ao fundo do tema"; semente: 5; cor: cores.meio; corTexto: cores.espuma; onAcionado: sistema.rodar("ocean-tema fundo --padrao") }
+            Botao { visible: folha.aba === 0; cores: cores; Layout.fillWidth: true; texto: "Escolher papel de parede"; semente: 3; cor: cores.a; corTexto: cores.abismo; onAcionado: { raiz.expanded = false; sistema.rodar("ocean-menu fundos"); } }
+            Botao { visible: folha.aba === 0; cores: cores; Layout.fillWidth: true; texto: "Voltar ao fundo do tema"; semente: 5; cor: cores.meio; corTexto: cores.espuma; onAcionado: sistema.rodar("ocean-tema fundo --padrao") }
+            Text { visible: folha.aba === 1; Layout.fillWidth: true; wrapMode: Text.Wrap; text: "Ligue o que quiser ver na área de trabalho. Segure um deles com o mouse para mudar de lugar."; color: cores.nevoa; font { family: cores.texto; pixelSize: 12; weight: Font.Bold } }
+            Repeater {
+                model: [["arquivos", "Splatoon Archives", "Armas, personagens e lugares"], ["grizz", "Grizzco Bulletin", "Recados do chefe e missões"], ["roupa", "Fresh Gear", "Uma peça por dia"]]
+                RowLayout {
+                    required property var modelData
+                    visible: folha.aba === 1; Layout.fillWidth: true; Layout.topMargin: 4; spacing: 12
+                    Column {
+                        Layout.fillWidth: true
+                        Text { text: modelData[1]; color: cores.espuma; font { family: cores.texto; pixelSize: 14; weight: Font.Black } }
+                        Text { text: modelData[2]; color: cores.nevoa; font { family: cores.texto; pixelSize: 12; weight: Font.Bold } }
+                    }
+                    Chave { cores: folha.tons; nome: modelData[1]; ligada: raiz.naMesa.includes(modelData[0]); onTrocada: (n) => { raiz.naMesa = n ? [...raiz.naMesa, modelData[0]] : raiz.naMesa.filter(x => x !== modelData[0]); sistema.rodar(`ocean-tema mesa ${modelData[0]} ${n ? "sim" : "nao"}`); } }
+                }
+            }
         }
     }
 }

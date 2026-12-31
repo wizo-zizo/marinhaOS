@@ -68,6 +68,7 @@ if [ $atualizar = 1 ]; then
 fi
 
 if [ $remover = 1 ]; then
+  for w in arquivos grizz roupa; do [ -f "$dados/ocean-edition/ocean-mesa.js" ] && "$bin/ocean-tema" mesa $w nao >/dev/null 2>&1 || true; done
   [ -f "$dados/ocean-edition/ocean-widgets.js" ] && no_plasma false "$dados/ocean-edition/ocean-widgets.js" >/dev/null 2>&1 || true
   if [ -f "$estado/antes" ]; then
     while IFS='|' read -r f g k v; do gravar "$f" "$g" "$k" "$v"; done < "$estado/antes"
@@ -113,7 +114,7 @@ if grep -qs '^theme=OceanEdition' "$conf/Kvantum/kvantum.kvconfig"; then sed -i 
 troca "$aqui/efeitos/ocean-splat" "$dados/kwin/effects/ocean-splat"
 for p in Recife Abissal Porto Cidade; do troca "$aqui/fundos/OceanEdition$p" "$dados/wallpapers/OceanEdition$p"; done
 troca "$aqui/geradores" "$dados/ocean-edition/geradores"; rm -rf "$dados/ocean-edition/geradores/__pycache__"
-cp "$aqui/bin/ocean-widgets.js" "$dados/ocean-edition/"; install -m755 "$aqui/bin/ocean-tema" "$aqui/bin/ocean-menu" "$bin/"
+cp "$aqui"/bin/ocean-{widgets,mesa}.js "$dados/ocean-edition/"; install -m755 "$aqui/bin/ocean-tema" "$aqui/bin/ocean-menu" "$bin/"
 # até a versão 0.2 havia uma foto só para todos os temas; agora cada tema guarda a sua
 if [ -f "$estado/foto" ]; then
   foto="$(cat "$estado/foto")"; mv "$estado/foto" "$estado/foto-$paleta"
@@ -150,6 +151,8 @@ if [ $aplicar = 1 ]; then
   mkdir -p "$conf/autostart"      # a cada entrada, confere se a tela de bloqueio ainda serve para a versão do Plasma
   printf '[Desktop Entry]\nType=Application\nName=Ocean Edition: tela de bloqueio\nExec="%s"\nNoDisplay=true\nOnlyShowIn=KDE;\n' "$dados/ocean-edition/bloqueio/ligar.sh" > "$conf/autostart/ocean-bloqueio.desktop"
   python3 -B "$dados/ocean-edition/geradores/ocean_atalhos.py" || true
+  imagens="$(xdg-user-dir PICTURES 2>/dev/null || true)"      # figuras que a pessoa quiser pôr nas fichas do Splatoon Archives
+  if [ -d "$imagens" ] && [ "$imagens" != "$HOME" ]; then mkdir -p "$imagens/Splatoon Archives"; cp "$aqui/docs/imagens-do-splatoon.txt" "$imagens/Splatoon Archives/LEIA-ME.txt"; fi
   mesa="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
   # só na primeira vez: se a pessoa apagar o ícone, ele não volta sozinho
   if [ -d "$mesa" ] && [ "$mesa" != "$HOME" ] && [ ! -f "$estado/icone-mesa" ]; then

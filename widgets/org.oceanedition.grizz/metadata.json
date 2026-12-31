@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.oceanedition.grizz",
+        "Name": "Grizzco Bulletin",
+        "Description": "Quadro de avisos com missões do dia, dicas e recados.",
+        "Icon": "mail-message",
+        "Category": "Fun and Games",
+        "License": "MIT",
+        "Version": "0.4",
+        "Authors": [
+            {
+                "Name": "Ocean Edition"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

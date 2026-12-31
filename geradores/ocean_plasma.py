@@ -281,6 +281,9 @@ def gerar():
     for ui in [*(DATA / "plasma/plasmoids").glob("org.oceanedition.*/contents/ui"), DATA / "ocean-edition/bloqueio/lockscreen"]:
         if ui.is_dir():
             (ui / "Paletas.js").write_text(paletas_js())
+            dados = sorted((ui.parent / "dados").glob("*.json"))      # o QML não lê JSON do disco; vira um módulo
+            if dados:
+                (ui / "Dados.js").write_text(".pragma library\n" + "".join(f"var {d.stem} = {json.dumps(json.loads(d.read_text()), ensure_ascii=False)};\n" for d in dados))
     raiz = DATA / "plasma/desktoptheme/OceanEdition"
     for sub in ("widgets", "dialogs", "solid/widgets", "solid/dialogs", "translucent/widgets", "translucent/dialogs",
                 "opaque/widgets", "opaque/dialogs"):

@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.oceanedition.roupa",
+        "Name": "Fresh Gear",
+        "Description": "Uma peça de roupa por dia, com a marca e a habilidade.",
+        "Icon": "preferences-desktop-theme",
+        "Category": "Fun and Games",
+        "License": "MIT",
+        "Version": "0.4",
+        "Authors": [
+            {
+                "Name": "Ocean Edition"
+            }
+        ]
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
