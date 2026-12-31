@@ -31,6 +31,7 @@ panels().forEach(function (p) {
         });
         // a previsão do tempo mora no calendário
         if (LIGAR) ["extraItems", "shownItems"].forEach(function (k) { c.writeConfig(k, trocar(lerLista(c, k), "org.kde.plasma.weather", "")); });
+        else if (CLIMA) c.writeConfig("extraItems", trocar(lerLista(c, "extraItems"), "", "org.kde.plasma.weather"));
         // o ícone de temas fica sempre à vista
         var paleta = "org.oceanedition.paleta";
         ["extraItems", "shownItems"].forEach(function (k) { c.writeConfig(k, trocar(lerLista(c, k), paleta, LIGAR ? paleta : "")); });

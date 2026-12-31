@@ -39,9 +39,9 @@ kwinrc|Plugins|ocean-splatEnabled
 konsolerc|Desktop Entry|DefaultProfile"
 
 no_plasma() {   # roda o script de widgets dentro do Plasma e reinicia o painel
-  python3 - "$1" "$2" <<'P' || return 1
+  python3 - "$1" "$2" "$([ -f "$estado/clima" ] && echo true || echo false)" <<'P' || return 1
 import subprocess, sys
-codigo = f"var LIGAR = {sys.argv[1]};\n" + open(sys.argv[2]).read()
+codigo = f"var LIGAR = {sys.argv[1]}, CLIMA = {sys.argv[3]};\n" + open(sys.argv[2]).read()
 for q in ("qdbus6", "qdbus-qt6", "qdbus"):
     try:
         r = subprocess.run([q, "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", codigo], capture_output=True, text=True)
@@ -159,6 +159,8 @@ if [ $aplicar = 1 ]; then
     install -m755 "$dados/applications/ocean-temas.desktop" "$mesa/Trocar tema.desktop"; install -m755 "$dados/applications/ocean-fundos.desktop" "$mesa/Trocar papel de parede.desktop"
     echo "$mesa" > "$estado/icone-mesa"
   fi
+  # o tempo passa a morar no calendário; anota se havia o widget do KDE, para devolver ao desinstalar
+  if grep -qs 'org\.kde\.plasma\.weather' "$conf/plasma-org.kde.plasma.desktop-appletsrc"; then : > "$estado/clima"; fi
   if no_plasma true "$dados/ocean-edition/ocean-widgets.js" >/dev/null 2>&1; then sleep 1; reiniciar_painel; diz "Relógio e notificações trocados no painel."
   else diz "Não achei o Plasma aberto. Entre na sessão e rode de novo: ./install.sh --aplicar"; fi
   diz "Tema ligado. Firefox, Chrome e programas GTK mudam quando forem reabertos."
