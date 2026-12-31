@@ -76,6 +76,8 @@ if [ $remover = 1 ]; then
     if [ -e "$fundo" ] && tem plasma-apply-wallpaperimage; then plasma-apply-wallpaperimage "$fundo" >/dev/null 2>&1 || true; fi
   fi
   [ -f "$dados/ocean-edition/geradores/ocean_atalhos.py" ] && python3 -B "$dados/ocean-edition/geradores/ocean_atalhos.py" --desfazer || true
+  [ -f "$dados/ocean-edition/bloqueio/ligar.sh" ] && bash "$dados/ocean-edition/bloqueio/ligar.sh" --desligar || true
+  rm -f "$conf/autostart/ocean-bloqueio.desktop"
   if [ -f "$estado/icone-mesa" ]; then mesa="$(cat "$estado/icone-mesa")"; rm -f "$mesa/Trocar tema.desktop" "$mesa/Trocar papel de parede.desktop"; fi
   rm -f "$dados/applications/ocean-"{menu,temas,fundos}.desktop "$bin/ocean-menu"; rm -rf "$dados/plasma/plasmoids/org.oceanedition.paleta"
   [ -f "$dados/ocean-edition/geradores/ocean_externos.py" ] && python3 -B "$dados/ocean-edition/geradores/ocean_externos.py" --desligar || true
@@ -103,6 +105,8 @@ for w in "$aqui"/widgets/org.oceanedition.*; do
   w="$(basename "$w")"; troca "$aqui/widgets/$w" "$dados/plasma/plasmoids/$w"
   cp -n "$aqui"/widgets/comum/* "$dados/plasma/plasmoids/$w/contents/ui/" 2>/dev/null || true      # peças que todos usam
 done
+troca "$aqui/bloqueio" "$dados/ocean-edition/bloqueio"      # tela de bloqueio: usa as mesmas peças
+cp "$aqui"/widgets/comum/{Cores,Mancha,Botao,Campo,Listras}.qml "$aqui"/widgets/comum/*.js "$dados/ocean-edition/bloqueio/lockscreen/"
 troca "$aqui/estilo/ocean-edition" "$dados/union/styles/ocean-edition"
 rm -rf "$conf"/Kvantum/OceanEdition{Recife,Abissal,Porto}      # a versão antiga usava o Kvantum
 if grep -qs '^theme=OceanEdition' "$conf/Kvantum/kvantum.kvconfig"; then sed -i '/^theme=OceanEdition/d' "$conf/Kvantum/kvantum.kvconfig"; fi
@@ -143,6 +147,8 @@ if [ $aplicar = 1 ]; then
   for k in scale fade glide; do gravar kwinrc Plugins ${k}Enabled false; done
   gravar kwinrc Plugins ocean-splatEnabled true
   "$bin/ocean-tema" "$paleta"
+  mkdir -p "$conf/autostart"      # a cada entrada, confere se a tela de bloqueio ainda serve para a versão do Plasma
+  printf '[Desktop Entry]\nType=Application\nName=Ocean Edition: tela de bloqueio\nExec="%s"\nNoDisplay=true\nOnlyShowIn=KDE;\n' "$dados/ocean-edition/bloqueio/ligar.sh" > "$conf/autostart/ocean-bloqueio.desktop"
   python3 -B "$dados/ocean-edition/geradores/ocean_atalhos.py" || true
   mesa="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
   # só na primeira vez: se a pessoa apagar o ícone, ele não volta sozinho

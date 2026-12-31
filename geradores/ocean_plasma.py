@@ -278,7 +278,7 @@ function segunda(a) {{
 
 
 def gerar():
-    for ui in (DATA / "plasma/plasmoids").glob("org.oceanedition.*/contents/ui"):
+    for ui in [*(DATA / "plasma/plasmoids").glob("org.oceanedition.*/contents/ui"), DATA / "ocean-edition/bloqueio/lockscreen"]:
         if ui.is_dir():
             (ui / "Paletas.js").write_text(paletas_js())
     raiz = DATA / "plasma/desktoptheme/OceanEdition"

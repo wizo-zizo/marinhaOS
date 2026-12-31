@@ -60,6 +60,8 @@ tem plasma-apply-colorscheme && { plasma-apply-colorscheme BreezeDark; plasma-ap
 fundo="$dados/wallpapers/OceanEdition${alvo^}"; f="$(cat "$estado/foto-$alvo" 2>/dev/null || true)"; [ -f "$f" ] && fundo="$f"
 if [ -e "$fundo" ] && tem plasma-apply-wallpaperimage; then plasma-apply-wallpaperimage "$fundo" >/dev/null 2>&1 || true; fi
 
+[ -x "$dados/ocean-edition/bloqueio/ligar.sh" ] && [ -e "$fundo" ] && "$dados/ocean-edition/bloqueio/ligar.sh" "$fundo"
+
 # Terminal: "atual" aponta para a paleta em uso
 ln -sfn "$alvo" "$dados/ocean-edition/cores/atual"
 mkdir -p "$dados/konsole"; cp "$dados/ocean-edition/cores/atual/OceanEdition.colorscheme" "$dados/konsole/" 2>/dev/null
