@@ -20,8 +20,8 @@ Item {
     readonly property real fase: Mar.lua(new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), 12))
     readonly property int hoje: Mar.chave(agora)
 
-    implicitWidth: 400; implicitHeight: 540
-    Layout.minimumWidth: 340; Layout.minimumHeight: 460; Layout.preferredWidth: 400; Layout.preferredHeight: 540
+    implicitWidth: 400; implicitHeight: 646
+    Layout.minimumWidth: 340; Layout.minimumHeight: 566; Layout.preferredWidth: 400; Layout.preferredHeight: 646
 
     function andar(n) { const d = new Date(ano, mes + n, 1); mes = d.getMonth(); ano = d.getFullYear(); }
     function voltar() { mes = agora.getMonth(); ano = agora.getFullYear(); dia = agora; }
@@ -53,10 +53,17 @@ Item {
             Text { width: parent.width; text: `${cal.agora.getDate()} de ${cal.lingua.monthName(cal.agora.getMonth())}`; color: cal.cores.espuma; elide: Text.ElideRight; font { family: cal.cores.texto; pixelSize: 15; weight: Font.Bold } }
         }
     }
+    Previsao {
+        id: previsao
+        anchors { top: alto.bottom; left: parent.left; right: parent.right; leftMargin: 8; rightMargin: 12 }
+        height: implicitHeight; cores: cal.cores; ceu: raiz.ceu; estado: raiz.ceuEstado; vivo: cal.vivo; escolhido: Mar.chave(cal.dia)
+        onEscolher: d => { cal.dia = d; cal.mes = d.getMonth(); cal.ano = d.getFullYear(); }
+        onCidadeNova: raiz.olharCeu(true)
+    }
     // mês numa faixa torta
     RowLayout {
         id: barra
-        anchors { top: alto.bottom; left: parent.left; right: parent.right; leftMargin: 8; rightMargin: 8 }
+        anchors { top: previsao.bottom; topMargin: 14; left: parent.left; right: parent.right; leftMargin: 8; rightMargin: 8 }
         height: 50; spacing: 6
         Botao { cores: cal.cores; implicitHeight: 34; sinal: "M14 6L8 12L14 18"; semente: 2; Accessible.name: "Mês anterior"; cor: cal.cores.meio; corTexto: cal.cores.espuma; corMouse: cal.cores.a; onAcionado: cal.andar(-1) }
         Item {

@@ -195,7 +195,27 @@ def glifos():
     g["battery-profile-performance speedometer battery-ups"] = RAIOZINHO
     g["battery-profile-powersave"] = P("M18.6 3C8 3 3.6 7.6 4.4 14.6L3 19H5.6L6.4 16.6C14.6 17.4 19 12.6 18.6 3Z")
     g["display-brightness video-display-brightness brightness-high high-brightness brightness-low low-brightness brightness-medium"] = SOLZINHO
-    g["redshift-status-on redshift-status-off redshift-status-day night-light lighttable weather-clear-night"] = LUAZINHA
+    g["redshift-status-on redshift-status-off redshift-status-day night-light lighttable"] = LUAZINHA
+    # tempo: cada céu tem o seu desenho, para não se confundir com a luz noturna
+    nuvem = "M6.4 {b}C3.6 {b} 1.8 {c} 1.8 {d}C1.8 {e} 3.6 {f} 5.6 {f}C6.2 {g} 8.4 {h} 11 {h}S15.8 {g} 16.4 {f}C18.8 {f} 20.4 {e} 20.4 {d}S18.6 {b} 16 {b}Z"
+    def nuv(y, f=P):
+        return f(nuvem.format(b=y + 12, c=y + 10.4, d=y + 8.4, e=y + 6.2, f=y + 4.6, g=y + 1.8, h=y))
+    sol = HP(circ(11, 11, 4.4)) + H("M11 2.4V3.6M11 18.4V19.6M2.4 11H3.6M18.4 11H19.6M5 5L5.8 5.8M16.2 16.2L17 17M17 5L16.2 5.8M5.8 16.2L5 17", 2.2)
+    solzim, lua = HP(circ(15.6, 6.4, 3.8)), HP("M16.4 1.8C12.8 2.4 11 5 11.4 8S15 12.6 18.4 11.4C16 10.6 14.8 8.8 14.8 6.4C14.8 4.4 15.4 3 16.4 1.8Z")
+    g["weather-clear weather-clear-wind"] = sol
+    g["weather-clear-night weather-clear-wind-night"] = P("M13.6 2.6C8 3 4 6.8 4 11.6S8 19.8 13 19.6C15.8 19.4 17.8 18 18.8 16.2C13.8 17 10.4 14.2 10.4 9.8C10.4 6.6 11.6 4.4 13.6 2.6Z") + HP(circ(17.4, 6, 1.5))
+    g["weather-few-clouds weather-clouds weather-few-clouds-wind weather-clouds-wind"] = solzim + nuv(7.4)
+    g["weather-few-clouds-night weather-clouds-night weather-few-clouds-wind-night weather-clouds-wind-night"] = lua + nuv(7.4)
+    g["weather-overcast weather-many-clouds weather-many-clouds-wind weather-overcast-wind"] = nuv(5)
+    g["weather-fog weather-mist"] = nuv(1.6) + H("M4 17H15M7.4 20.2H18")
+    gota = "M{x} {y}C{x} {y} {l} {m} {l} {o}A1.7 1.7 0 0 0 {r} {o}C{r} {m} {x} {y} {x} {y}Z"
+    pingos = "".join(HP(gota.format(x=x, y=15.4, l=x - 1.7, r=x + 1.7, m=17.6, o=19)) for x in (6, 11, 16))
+    chuva = "weather-showers weather-showers-scattered weather-rain weather-freezing-rain"
+    g[" ".join(f"{c}{s}" for c in chuva.split() for s in ("", "-day", "-night"))] = nuv(1.6) + pingos
+    g["weather-snow weather-snow-scattered weather-snow-rain weather-hail weather-snow-day weather-snow-night weather-snow-scattered-day weather-snow-scattered-night"] = nuv(1.6) + "".join(HP(circ(x, 18, 1.6)) for x in (6, 11, 16))
+    raios = "weather-storm weather-showers-scattered-storm weather-snow-storm"
+    g[" ".join(f"{c}{s}" for c in raios.split() for s in ("", "-day", "-night"))] = nuv(1.6) + HP("M12 11.6L7.4 17.2H10.6L9.4 21.4L15 15.4H11.8L13.8 11.6Z")
+    g["weather-none-available weather-none"] = nuv(5) + N("M4 20L18 3")
     g["klipper edit-paste clipboard"] = PRANCHETA
     g["update-none update-low update-medium update-high system-software-update software-update-available software-update-urgent"] = VEU
     g["device-notifier drive-removable-media drive-removable-media-usb media-removable drive-harddisk-usb media-flash"] = PENDRIVE
