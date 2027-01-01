@@ -80,7 +80,7 @@ if [ $remover = 1 ]; then
   [ -f "$dados/ocean-edition/bloqueio/ligar.sh" ] && bash "$dados/ocean-edition/bloqueio/ligar.sh" --desligar || true
   rm -f "$conf/autostart/ocean-bloqueio.desktop"
   if [ -f "$estado/icone-mesa" ]; then mesa="$(cat "$estado/icone-mesa")"; rm -f "$mesa/Trocar tema.desktop" "$mesa/Trocar papel de parede.desktop"; fi
-  rm -f "$dados/applications/ocean-"{menu,temas,fundos}.desktop "$bin/ocean-menu"; rm -rf "$dados/plasma/plasmoids/org.oceanedition.paleta"
+  rm -f "$dados/applications/ocean-"{menu,temas,fundos}.desktop "$bin/ocean-menu" "$bin/ocean-foto"; rm -rf "$dados/plasma/plasmoids/org.oceanedition.paleta"
   [ -f "$dados/ocean-edition/geradores/ocean_externos.py" ] && python3 -B "$dados/ocean-edition/geradores/ocean_externos.py" --desligar || true
   for p in Recife Abissal Porto Cidade; do
     rm -rf "$dados/color-schemes/OceanEdition$p.colors" "$dados/plasma/look-and-feel/org.oceanedition.${p,,}" "$dados/aurorae/themes/OceanEdition$p" \
@@ -114,7 +114,7 @@ if grep -qs '^theme=OceanEdition' "$conf/Kvantum/kvantum.kvconfig"; then sed -i 
 troca "$aqui/efeitos/ocean-splat" "$dados/kwin/effects/ocean-splat"
 for p in Recife Abissal Porto Cidade; do for t in "" Duelo; do troca "$aqui/fundos/OceanEdition$p$t" "$dados/wallpapers/OceanEdition$p$t"; done; done
 troca "$aqui/geradores" "$dados/ocean-edition/geradores"; rm -rf "$dados/ocean-edition/geradores/__pycache__"
-cp "$aqui"/bin/ocean-{widgets,mesa}.js "$dados/ocean-edition/"; install -m755 "$aqui/bin/ocean-tema" "$aqui/bin/ocean-menu" "$bin/"
+cp "$aqui"/bin/ocean-{widgets,mesa}.js "$dados/ocean-edition/"; install -m755 "$aqui/bin/ocean-tema" "$aqui/bin/ocean-menu" "$aqui/bin/ocean-foto" "$bin/"
 # até a versão 0.2 havia uma foto só para todos os temas; agora cada tema guarda a sua
 if [ -f "$estado/foto" ]; then
   foto="$(cat "$estado/foto")"; mv "$estado/foto" "$estado/foto-$paleta"

@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Guarda uma imagem escolhida pela pessoa na pasta das fichas: ocean-foto NOME ENDEREÇO_OU_ARQUIVO"""
+import os, re, subprocess, sys, urllib.parse, urllib.request
+from pathlib import Path
+
+LIMITE = 30 * 1024 * 1024
+
+
+def tipo(b):
+    if b.startswith(b"\x89PNG\r\n"): return "png"
+    if b.startswith(b"\xff\xd8\xff"): return "jpg"
+    if b[:4] == b"RIFF" and b[8:12] == b"WEBP": return "webp"
+    return None
+
+
+def main():
+    if len(sys.argv) != 3 or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}", sys.argv[1]):
+        sys.exit("Uso: ocean-foto nome-da-ficha imagem")
+    nome, origem = sys.argv[1:]
+    try:
+        if origem.startswith("https://"):
+            pedido = urllib.request.Request(urllib.parse.quote(origem, safe=":/?&=%#+,;@!~*'()[]"), headers={"User-Agent": "OceanEdition/0.5"})
+            with urllib.request.urlopen(pedido, timeout=20) as r:
+                dados = r.read(LIMITE + 1)
+        elif origem.startswith(("file://", "/")):
+            caminho = urllib.parse.unquote(urllib.parse.urlparse(origem).path) if origem.startswith("file://") else origem
+            with open(caminho, "rb") as f:
+                dados = f.read(LIMITE + 1)
+        else:
+            sys.exit("Use uma imagem do computador ou de um site https")
+    except (OSError, ValueError):
+        sys.exit("Não consegui abrir. Salve a imagem e arraste o arquivo")
+    if len(dados) > LIMITE: sys.exit("Imagem grande demais")
+    ext = tipo(dados)
+    if not ext: sys.exit("Isso não é uma imagem png, jpg ou webp")
+    try:
+        imagens = subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        imagens = ""
+    pasta = Path(imagens or Path.home() / "Imagens") / "Splatoon Archives"
+    pasta.mkdir(parents=True, exist_ok=True)
+    novo = pasta / f".{nome}.parte"
+    novo.write_bytes(dados)
+    for e in ("png", "jpg", "jpeg", "webp"):
+        if e != ext: (pasta / f"{nome}.{e}").unlink(missing_ok=True)
+    os.replace(novo, pasta / f"{nome}.{ext}")
+
+
+main()

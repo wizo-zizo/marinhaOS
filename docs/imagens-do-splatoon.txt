@@ -1,16 +1,19 @@
-IMAGENS DO SPLATOON ARCHIVES
+IMAGENS DOS WIDGETS
 
-O widget mostra um desenho próprio em cada ficha. Para trocar por uma imagem sua, guarde o arquivo
-nesta pasta com o nome da lista abaixo (png, jpg, webp ou svg). Ela aparece na hora.
+Sem imagem, cada ficha mostra um desenho. Com uma imagem sua nesta pasta, ela aparece no lugar, na hora.
 
-Exemplo: splattershot.png
+JEITO FÁCIL
+  Passe o mouse na figura do widget. A lupa abre a página da ficha na Inkipedia.
+  Arraste a imagem do navegador e solte em cima da figura. O botão + escolhe um arquivo do computador.
 
-De onde tirar imagens e papéis de parede oficiais:
-  - play.nintendo.com, na parte de papéis de parede
-  - My Nintendo, nas recompensas
-  - SplatNet 3, no aplicativo Nintendo Switch Online
+MUITAS DE UMA VEZ
+  Jogue os arquivos (png, jpg ou webp) nesta pasta. Não precisa renomear se o nome da arma,
+  da pessoa ou da peça estiver no nome do arquivo: "S3 Weapon Main Splattershot.png" funciona.
+  Imagens com "grizz" ou "salmon" no nome vão para o Grizzco Bulletin, uma por aviso.
 
-NOMES
+Para levar tudo a outro computador, copie esta pasta.
+
+SPLATOON ARCHIVES
   splattershot           Splattershot
   splattershot-jr        Splattershot Jr.
   splattershot-pro       Splattershot Pro
@@ -66,3 +69,21 @@ NOMES
   squidforce             SquidForce
   tentatek               Tentatek
   zekko                  Zekko
+
+FRESH GEAR
+  white-headband         White Headband
+  double-egg-shades      Double Egg Shades
+  tinted-shades          Tinted Shades
+  black-polo             Black Polo
+  zapfish-satin-jacket   Zapfish Satin Jacket
+  zekko-baseball-ls      Zekko Baseball LS
+  blobmob-mask           BlobMob Mask
+  mako-bucket-hi-tops    Mako Bucket Hi-Tops
+  tennis-headband        Tennis Headband
+  tan-retro-tee          Tan Retro Tee
+  tentatek-tandem        Tentatek Tandem
+  takoroka-mesh          Takoroka Mesh
+  takoroka-visor         Takoroka Visor
+  umibozu-home-jersey    Umibozu Home Jersey
+  sunset-orca-hi-tops    Sunset Orca Hi-Tops
+  white-3-straps         White 3-Straps

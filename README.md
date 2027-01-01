@@ -47,7 +47,7 @@ Mudanças na moldura das janelas podem pedir sair e entrar na sessão.
 - **Área de trabalho:** ícones "Trocar tema" e "Trocar papel de parede". Se apagar, não voltam.
 - **Duelo de tinta:** a aba Papel de parede traz, em cada tema, uma segunda imagem com as duas tintas brigando.
 - **Widgets na área de trabalho:** na paleta da bandeja, aba "Área de trabalho", ligue ou desligue Splatoon Archives, Grizzco Bulletin e Fresh Gear. Segure com o mouse para mudar de lugar.
-- **Suas imagens nas fichas:** o Splatoon Archives usa desenhos próprios. Para ver a arma ou o personagem de verdade, guarde a imagem em `Imagens/Splatoon Archives`, com o nome da lista em `LEIA-ME.txt`.
+- **Imagens do jogo nos widgets:** passe o mouse na figura; a lupa abre a ficha na Inkipedia, e é só arrastar a imagem do navegador para cima do widget. Para pôr muitas de uma vez, jogue os arquivos em `Imagens/Splatoon Archives`, com o nome com que foram baixados. O `LEIA-ME.txt` da pasta explica. As imagens ficam só no seu computador.
 - **Seus papéis de parede:** ponha as imagens em `Imagens/Wallpapers`. Elas aparecem com prévia, e as tintas se ajustam de leve à escolhida (Matugen). Cada tema lembra a sua imagem.
 
 | Tema | Papel de parede | |

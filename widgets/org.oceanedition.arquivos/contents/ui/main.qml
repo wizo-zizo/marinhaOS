@@ -2,7 +2,6 @@
 import QtQuick
 import QtQuick.Layouts
 import QtCore
-import Qt.labs.folderlistmodel
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import "Tinta.js" as Tinta
@@ -20,12 +19,7 @@ PlasmoidItem {
     readonly property var gostos: favoritos.lista ? favoritos.lista.split(",") : []
     readonly property bool gosta: !!ficha && gostos.includes(ficha.id)
     Settings { id: favoritos; location: StandardPaths.writableLocation(StandardPaths.ConfigLocation) + "/ocean-edition/arquivos.ini"; property string lista: ""; property string ultima: "" }
-    FolderListModel { id: pasta; folder: StandardPaths.writableLocation(StandardPaths.PicturesLocation) + "/Splatoon Archives"; showDirs: false; nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.svg"]; caseSensitive: false }
-    function imagem(id) {
-        for (let i = 0; i < pasta.count; i++)
-            if (pasta.get(i, "fileBaseName").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === id) return pasta.get(i, "fileUrl");
-        return "";
-    }
+    Fotos { id: fotos_; ids: raiz.tudo.map(x => x.id) }
     function sortear() { const c = ficha?.curiosidades ?? []; const outras = c.filter(x => x !== curiosidade); curiosidade = (outras.length ? outras : c)[Math.floor(Math.random() * Math.max(1, outras.length || c.length))] ?? ""; }
     function ir(n) { if (!tudo.length) return; atual = (n + tudo.length) % tudo.length; curiosidade = ""; sortear(); favoritos.ultima = ficha.id; relogio.restart(); }
     function fila() { const f = tudo.map((x, i) => i).filter(i => !Plasmoid.configuration.soFavoritos || gostos.includes(tudo[i].id)); return f.length ? f : tudo.map((x, i) => i); }
@@ -52,9 +46,9 @@ PlasmoidItem {
                 anchors { left: parent.left; right: parent.right; top: parent.top; bottom: texto.top; bottomMargin: 10 }
                 Rectangle { anchors.fill: parent; color: tons.abismo; topLeftRadius: 16; topRightRadius: 8; bottomRightRadius: 17; bottomLeftRadius: 7; clip: true
                     Listras { anchors { fill: parent; margins: 6 } cor: tons.a; forca: .09; passo: 34; andando: dentro.hovered && !tons.parado } }
-                Mancha { visible: !foto.visible; anchors.centerIn: parent; width: Math.min(parent.width, parent.height) * 1.05; height: width; cor: Qt.tint(tons.abismo, Qt.alpha(tons.a, .34)); desenho: Tinta.respingo(width / 2, height / 2, width * .33, 11, 3 + raiz.atual, 1.5) }
-                Desenho { visible: !foto.visible; anchors.centerIn: parent; width: Math.min(parent.width, parent.height) * .62; height: width; cores: tons; qual: raiz.ficha?.desenho ?? ""; rotation: dentro.hovered ? 5 : -5; Behavior on rotation { NumberAnimation { duration: tons.parado ? 0 : 400; easing.type: Easing.OutBack } } }
-                Image { id: foto; anchors { fill: parent; margins: 8 } source: pasta.count && raiz.ficha ? raiz.imagem(raiz.ficha.id) : ""; visible: status === Image.Ready; fillMode: Image.PreserveAspectFit; asynchronous: true; sourceSize.width: 900; mipmap: true }
+                Mancha { visible: !moldura.pronta; anchors.centerIn: parent; width: Math.min(parent.width, parent.height) * 1.05; height: width; cor: Qt.tint(tons.abismo, Qt.alpha(tons.a, .34)); desenho: Tinta.respingo(width / 2, height / 2, width * .33, 11, 3 + raiz.atual, 1.5) }
+                Desenho { visible: !moldura.pronta; anchors.centerIn: parent; width: Math.min(parent.width, parent.height) * .62; height: width; cores: tons; qual: raiz.ficha?.desenho ?? ""; rotation: dentro.hovered ? 5 : -5; Behavior on rotation { NumberAnimation { duration: tons.parado ? 0 : 400; easing.type: Easing.OutBack } } }
+                Moldura { id: moldura; anchors.fill: parent; cores: tons; fotos: fotos_; ficha: raiz.ficha?.id ?? ""; nome: raiz.ficha?.nome ?? ""; foto: fotos_.mapa[ficha] ?? ""; aceso: dentro.hovered }
                 Botao {
                     anchors { right: parent.right; top: parent.top; margins: 8 } cores: tons; implicitHeight: 32; semente: 5; Accessible.name: raiz.gosta ? "Tirar dos favoritos" : "Guardar nos favoritos"
                     cor: raiz.gosta ? tons.b : tons.meio; corTexto: raiz.gosta ? tons.abismo : tons.espuma; sinal: "M12 19.5C5 14.5 3.4 11 4.4 8C5.6 4.8 10 4.6 12 8C14 4.6 18.4 4.8 19.6 8C20.6 11 19 14.5 12 19.5Z"; onAcionado: raiz.gostar()

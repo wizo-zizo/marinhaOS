@@ -13,6 +13,7 @@ PlasmoidItem {
     preferredRepresentation: Plasmoid.formFactor === PlasmaCore.Types.Planar ? fullRepresentation : compactRepresentation
     readonly property var pecas: Dados.pecas
     Clock { id: relogio }
+    Fotos { id: fotos_; roupas: true; ids: raiz.pecas.map(x => x.id) }
     readonly property int dia: { const d = relogio.dateTime; return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
     // passo 7 passa por todas as 16 peças antes de repetir
     readonly property var peca: pecas.length ? pecas[(dia * 7) % pecas.length] : null
@@ -31,7 +32,8 @@ PlasmoidItem {
                     Listras { anchors { fill: parent; margins: 6 } cor: tons.b; forca: .1; passo: 30; andando: dentro.hovered && !tons.parado } }
                 clip: true
                 Mancha { anchors.centerIn: parent; width: 124; height: 124; cor: Qt.tint(tons.abismo, Qt.alpha(tons.b, .4)); desenho: Tinta.respingo(62, 62, 39, 10, 4 + raiz.dia % 9, 1.4) }
-                Desenho { anchors.centerIn: parent; width: 78; height: 78; cores: tons; qual: raiz.peca?.desenho ?? ""; rotation: dentro.hovered ? 7 : -4; Behavior on rotation { NumberAnimation { duration: tons.parado ? 0 : 400; easing.type: Easing.OutBack } } }
+                Desenho { visible: !moldura.pronta; anchors.centerIn: parent; width: 78; height: 78; cores: tons; qual: raiz.peca?.desenho ?? ""; rotation: dentro.hovered ? 7 : -4; Behavior on rotation { NumberAnimation { duration: tons.parado ? 0 : 400; easing.type: Easing.OutBack } } }
+                Moldura { id: moldura; compacta: true; anchors.fill: parent; cores: tons; fotos: fotos_; ficha: raiz.peca?.id ?? ""; nome: raiz.peca?.nome ?? ""; foto: fotos_.mapa[ficha] ?? ""; aceso: dentro.hovered }
             }
             Column {
                 anchors { left: vitrine.right; leftMargin: 12; right: parent.right; verticalCenter: parent.verticalCenter }
@@ -42,6 +44,6 @@ PlasmoidItem {
                 Text { width: parent.width; wrapMode: Text.Wrap; textFormat: Text.StyledText; text: raiz.peca ? `<b>${raiz.peca.habilidade}</b><br>${raiz.peca.explica}` : ""; color: tons.a; font { family: tons.texto; pixelSize: 12; weight: Font.Bold } }
             }
         }
-        PlasmaCore.ToolTipArea { anchors.fill: parent; mainText: raiz.peca?.marca ?? ""; subText: raiz.peca?.marcaDiz ?? "" }
+        PlasmaCore.ToolTipArea { anchors { fill: parent; leftMargin: 130 } mainText: raiz.peca?.marca ?? ""; subText: raiz.peca?.marcaDiz ?? "" }
     }
 }
